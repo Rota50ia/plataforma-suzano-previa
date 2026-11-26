@@ -1,0 +1,34 @@
+
+/* Janela do SuzanoBoT: proposta visual para avaliação. */
+.bot-dialog{position:fixed;inset:auto 24px 24px auto;margin:0;width:min(390px,calc(100vw - 32px));height:min(620px,calc(100dvh - 48px));max-width:none;max-height:none;padding:0;overflow:hidden;border:1px solid #64543c;border-radius:16px;background:#191916;color:#f3f0e5;box-shadow:0 16px 60px #0009;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.bot-dialog::backdrop{background:rgba(0,0,0,.42)}
+.bot-panel{display:flex;flex-direction:column;height:100%;min-height:0}.bot-header{display:flex;align-items:center;gap:12px;padding:17px 18px;border-bottom:1px solid #39362e}.bot-portrait{width:42px;height:42px;object-fit:contain;flex:none}.bot-title{flex:1;min-width:0}.bot-title strong{display:block;color:#f3f0e5;font:400 19px/1.1 Georgia,serif}.bot-title span{display:block;color:#b5ac9d;font-size:12px;margin-top:4px}.bot-close,.bot-send{display:grid;place-items:center;border:0;border-radius:9px;cursor:pointer}.bot-close{width:38px;height:38px;background:transparent;color:#c9c3b6}.bot-close:hover{background:#302c24}.bot-close svg,.bot-send svg,.bot-suggestion svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.bot-body{flex:1;min-height:0;overflow-y:auto;padding:22px 20px}.bot-welcome{margin:0;color:#f0eadf;font-size:15px;line-height:1.6}.bot-context{display:inline-flex;align-items:center;gap:7px;margin:17px 0 0;padding:6px 10px;border:1px solid #514632;border-radius:6px;color:#dec28b;font-size:11px;line-height:1.4}.bot-context svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}.bot-label{margin:25px 0 8px;color:#b9b1a3;font-size:12px}.bot-suggestions{display:grid}.bot-suggestion{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:49px;padding:11px 0;border:0;border-bottom:1px solid #34332d;background:none;text-align:left;color:#eee9df;font-family:inherit;font-size:14px;line-height:1.4;cursor:pointer}.bot-suggestion:hover{color:#f3d49c}.bot-suggestion svg{flex:none;color:#d1af77}.bot-conversation{display:grid;gap:12px;margin-top:20px}.bot-message{max-width:92%;padding:11px 13px;border-radius:10px;font-size:13px;line-height:1.55}.bot-message.user{justify-self:end;background:#4a3d29;color:#fff3de}.bot-message.demo{justify-self:start;background:#292822;color:#e4ddcf}.bot-footer{padding:14px 16px 15px;border-top:1px solid #39362e}.bot-form{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border:1px solid #655945;border-radius:10px;background:#22221f}.bot-form:focus-within{outline:2px solid #e4bd73;outline-offset:2px}.bot-input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:#f3f0e5;font-family:inherit;font-size:14px;line-height:1.4}.bot-input::placeholder{color:#aaa69a}.bot-send{width:38px;height:38px;flex:none;background:#d7b47a;color:#201b14}.bot-send:hover{background:#efd39e}.bot-preview-note{margin:10px 1px 0;color:#b8b1a5;font-size:11px;line-height:1.45}.bot-dialog button:focus-visible{outline:2px solid #f3d499;outline-offset:3px}@media(max-width:600px){.bot-dialog{inset:auto 8px 8px;margin:0;width:calc(100vw - 16px);height:min(620px,calc(100dvh - 16px));border-radius:14px}.bot-header{padding:14px 16px}.bot-body{padding:19px 18px}.bot-welcome{font-size:15px}.bot-title strong{font-size:19px}}
+
+.bot-sources{display:grid;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid #4b4538;font-size:12px}.bot-sources strong{color:#e8cd98}.bot-sources a{color:#e8cd98;text-decoration:underline;text-underline-offset:3px}.bot-send:disabled{opacity:.55;cursor:wait}.bot-input:disabled{opacity:.65}
+
+.bot-message{white-space:pre-wrap}
+
+.bot-support{display:block;margin:12px auto 0;padding:4px;border:0;background:none;color:#aaa69a;font:12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.bot-support:hover{color:#f3f0e5}.bot-support-status{margin:7px 0 0;text-align:center;color:#c9c3b6;font-size:12px;line-height:1.4}
+
+.support-panel:not([hidden]){flex:1;min-height:0;overflow-y:auto;padding:20px}
+.support-panel h2{margin:18px 0 7px;color:#f3f0e5;font:400 23px/1.2 Georgia,serif}
+.support-panel p{margin:0;color:#c9c3b6;font-size:13px;line-height:1.5}
+.support-panel .support-context{margin-top:14px;color:#dec28b;font-size:12px}
+.support-back{padding:4px 0;border:0;background:none;color:#dec28b;font:13px/1.4 inherit;cursor:pointer}
+.support-form{display:grid;gap:14px;margin-top:20px}
+.support-form label{display:grid;gap:6px;color:#eee9df;font-size:13px;font-weight:600}
+.support-form input,.support-form textarea{box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid #655945;border-radius:9px;background:#22221f;color:#f3f0e5;font:400 16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.support-form textarea{resize:vertical;min-height:100px}
+.support-form input:focus,.support-form textarea:focus{outline:2px solid #e4bd73;outline-offset:2px}
+.support-submit{min-height:44px;border:0;border-radius:9px;background:#d7b47a;color:#201b14;font-size:14px;font-weight:700;cursor:pointer}
+.support-submit:hover{background:#efd39e}.support-submit:disabled{opacity:.55;cursor:wait}
+.support-panel .support-result{min-height:1.4em;color:#e8cd98}
+
+/* Rosto oficial do SuzanoBoT na plataforma. */
+.suzanobot-avatar img,.assistant-shortcut summary .bot-head img{position:static;display:block;width:100%;height:100%;max-width:100%;object-fit:contain;transform:none}
+.bot-portrait{object-fit:contain}
+
+/* O brilho acompanha o contorno circular da foto oficial. */
+.suzanobot-avatar{width:38px;height:38px;border-radius:50%}
+.bot-head{border-radius:50%}
+.suzanobot-avatar::after,.bot-head::after{inset:0;border-radius:50%;padding:2px}

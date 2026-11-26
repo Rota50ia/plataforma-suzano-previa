@@ -1,0 +1,13 @@
+/* Identidade visual da gamificação: aplicada somente aos componentes dessa jornada. */
+:root {
+  --gami-verde: #287d20;
+  --gami-verde-pratica: rgba(40, 125, 32, .7);
+  --gami-verde-pratica-hover: rgba(40, 125, 32, .8);
+  --gami-fundo: #11110f;
+  --gami-superficie: #1c1c1a;
+  --gami-texto: #f3f0e5;
+  --gami-texto-secundario: #c2bfb2;
+  --gami-dourado: #e1ca6e;
+  --gami-lima-boas-vindas: #cfd263;
+  --gami-vermelho: #ee6868;
+}

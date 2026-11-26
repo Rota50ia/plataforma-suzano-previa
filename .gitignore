@@ -1,0 +1,12 @@
+.DS_Store
+.env
+.env.*
+*.sqlite3
+*.db
+*.pem
+*.key
+*.p12
+*.pfx
+.htpasswd
+node_modules/
+__pycache__/

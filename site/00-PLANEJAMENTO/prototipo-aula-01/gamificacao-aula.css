@@ -1,0 +1,76 @@
+.pratica-preview{background:#1b1b18;border:1px solid #34342e;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.pratica-preview h2{margin:0;font:700 20px/1.3 Georgia,'Times New Roman',serif;color:#f3f0e5}
+.pratica-preview p{margin:0;color:#bdb7a8;font-size:14px;line-height:1.45}
+.pratica-idle p{margin-top:4px}.pratica-asked:not([hidden]){display:flex;flex-direction:column;gap:12px}
+.pratica-preview .pratica-demo{color:#bdb7a8;font-size:11px;line-height:1.4}
+.pratica-action{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:10px;background:#e4bd73;color:#11110f;font:700 17px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer}
+.pratica-start{background:var(--gami-verde-pratica);color:var(--gami-texto)}
+.pratica-start:hover{background:var(--gami-verde-pratica-hover)}
+.pratica-icon{width:20px;height:20px;flex:none;object-fit:contain;filter:brightness(0) invert(1)}
+.pratica-action:not(.pratica-start):hover{background:#efd39e}.pratica-action svg{width:18px;height:18px;flex:none}
+.pratica-points{text-align:center;color:#bdb7a8!important;font-size:13px!important}
+.pratica-state{min-height:52px;border:1px solid #25d366;border-radius:10px;color:#25d366;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.pratica-state svg{width:16px;height:16px;flex:none}
+.pratica-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pratica-option{min-width:0;min-height:48px;padding:8px 5px;border:1px solid #a5a397;border-radius:10px;background:transparent;color:#f3f0e5;font:600 14px/1.25 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer}
+.pratica-option:nth-child(1){border-color:#25d366}.pratica-option:nth-child(2){border-color:var(--gami-texto)}.pratica-option:nth-child(3){border-color:var(--gami-vermelho)}.pratica-option:hover,.pratica-option[aria-pressed=true]{background:#2a2a25}
+.pratica-guidance{background:#11110f;border-radius:10px;padding:12px;font-size:14px;line-height:1.45;color:#f3f0e5}
+.pratica-guidance a,.pratica-guidance button{color:#e4bd73;text-decoration:underline;text-underline-offset:3px}
+.pratica-guidance button{border:0;padding:0;background:none;font:inherit;cursor:pointer}
+.pratica-secondary{align-self:center;min-height:44px;border:0;background:none;color:#bdb7a8;font:14px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pratica-footer{display:flex;flex-direction:column;gap:5px}
+.pratica-conquista{width:min(400px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;padding:0;border:0;border-radius:24px;background:#11110f;color:#f3f0e5;box-shadow:0 16px 60px #0009;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.pratica-conquista::backdrop{background:rgba(0,0,0,.74)}
+.conquista-content{display:flex;flex-direction:column;text-align:center}
+.conquista-celebracao{position:relative;isolation:isolate;min-height:275px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:26px 20px 24px;overflow:hidden;background:var(--gami-verde);color:#fff}
+.conquista-confete{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.conquista-kicker{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:#fff;font-weight:800}
+.conquista-icon{position:relative;width:112px;height:112px;display:grid;place-items:center}
+.conquista-halo{position:absolute;inset:0;border:2px solid #0c571c;border-radius:50%;opacity:0;pointer-events:none}
+.pratica-conquista[open] .conquista-halo{animation:conquista-brilho 2.4s ease-out infinite}
+.pratica-conquista[open] .conquista-check{stroke-dasharray:24;animation:conquista-check 700ms ease-out both}
+.pratica-conquista[open] .conquista-xp strong{animation:conquista-xp 500ms 300ms ease-out both}
+@keyframes conquista-brilho{0%{transform:scale(.94);opacity:0}60%{opacity:.45}100%{transform:scale(1.18);opacity:0}}
+@keyframes conquista-check{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes conquista-xp{0%{transform:scale(.9);opacity:0}75%{transform:scale(1.04);opacity:1}100%{transform:scale(1);opacity:1}}
+.conquista-content h2{margin:0;color:#fff;font:700 28px/1.15 Georgia,'Times New Roman',serif}
+.conquista-detalhes{display:flex;flex-direction:column;gap:16px;padding:20px 24px 18px;min-height:360px}
+.conquista-detalhes>p{margin:0;color:#dfddd4;font-size:16px;line-height:1.4}
+.conquista-recompensas{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
+.conquista-xp,.conquista-extra{min-width:0;min-height:70px;box-sizing:border-box;background:#1c1c1a;border-radius:14px;padding:12px 14px}
+.conquista-xp{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}.conquista-xp strong{color:var(--gami-verde);font-size:23px;line-height:1.1}.conquista-xp span{font-size:12px;color:#c2bfb2}
+.conquista-extra{display:flex;align-items:center;gap:9px}.conquista-extra svg{flex:none}.conquista-extra strong,.conquista-extra span{display:block;line-height:1.2}.conquista-extra strong{font-size:14px}.conquista-extra span{color:#c2bfb2;font-size:12px}
+.conquista-progress{width:100%;display:grid;gap:7px;text-align:left}.conquista-progress-label{display:flex;justify-content:space-between;gap:8px;color:#ccc9be;font-size:13px}.conquista-progress-label strong{color:#f3f0e5;white-space:nowrap}.conquista-track{height:7px;border-radius:4px;background:#2e2e29;overflow:hidden}.conquista-track span{display:block;width:20%;height:100%;background:var(--gami-verde)}
+.conquista-acoes{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:2px}.conquista-continue{min-height:53px;border-radius:999px;background:var(--gami-dourado);color:#11110f}.conquista-continue:hover{background:#f0df9a}
+.conquista-collection{min-height:44px;display:flex;align-items:center;color:#e9d576;font-size:14px;font-weight:600;text-decoration:none}.conquista-collection:hover{text-decoration:underline;text-underline-offset:3px}.conquista-collection:focus-visible{outline:2px solid #f3d499;outline-offset:3px}
+.conquista-content .pratica-demo{color:#c1bcae;font-size:11px;line-height:1.4}
+.pratica-conquista button:focus-visible,.pratica-preview button:focus-visible,.pratica-preview a:focus-visible{outline:2px solid #f3d499;outline-offset:3px}
+@media(max-width:600px){.conquista-content h2{font-size:20px}.conquista-celebracao{min-height:240px}.conquista-detalhes{padding:18px 20px;min-height:335px}}
+@media(max-width:340px){.conquista-detalhes{padding-inline:14px}.conquista-extra{padding-inline:9px}.conquista-xp{padding-inline:10px}.conquista-progress-label{font-size:12px}}
+.pratica-preview [hidden],.pratica-conquista [hidden]{display:none!important}
+.support-card .video-wrap img{display:block;width:100%;height:100%;object-fit:contain}
+@media(min-width:851px){.maincol>.pratica-preview{grid-column:1;grid-row:3}.maincol>#apoio{grid-row:4}.maincol>.notice{grid-row:5}.sideinfo>.assistant-area{grid-row:2 / 5}}
+@media(max-width:850px){.maincol>.pratica-preview{order:4;padding:16px 14px}.maincol>#apoio{order:5}.maincol>.notice{order:6}.sideinfo>.assistant-area{order:7}}
+@media(max-width:340px){.pratica-options{grid-template-columns:1fr}.pratica-option{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.pratica-conquista[open] .conquista-halo{animation:none;opacity:0}.pratica-conquista[open] .conquista-check{animation:none;stroke-dashoffset:0}.pratica-conquista[open] .conquista-xp strong{animation:none}}
+
+/* A regra de tipografia móvel da plataforma vale até 850 px. */
+@media(max-width:850px){.conquista-content h2,.conquista-xp strong{font-size:20px}}
+
+/* A arte enviada compõe toda a parte superior da conquista. */
+.pratica-conquista{zoom:1;width:min(320px,calc(100vw - 24px))}
+.conquista-celebracao{display:flex;min-height:0;height:clamp(110px,calc(100dvh - 380px),250px);padding:0;background:#2f7814}
+.conquista-celebracao img{display:block;width:auto;max-width:100%;height:100%;object-fit:contain;clip-path:inset(4% 4%)}
+.conquista-detalhes{min-height:0;gap:10px;padding:14px 18px}
+.conquista-xp,.conquista-extra{min-height:56px;padding:8px 10px}
+.conquista-continue{min-height:44px}
+.conquista-collection{min-height:36px}
+.conquista-content .conquista-titulo-acessivel{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-height:500px){.conquista-celebracao{height:clamp(75px,calc(100dvh - 340px),120px)}.conquista-detalhes{gap:6px;padding:10px 14px}.conquista-xp,.conquista-extra{min-height:48px}.conquista-continue{min-height:40px}.conquista-collection{min-height:30px}}
+
+/* O SuzanoBoT percorre a própria coluna até o centro do vídeo de apoio. */
+@media (min-width: 851px) {
+  .columns > .sideinfo { display: flex; flex-direction: column; gap: 15px; grid-column: 2; grid-row: 1 / 7; align-self: start; }
+  .sideinfo > .asidebox + .asidebox { margin-top: 0; }
+  .sideinfo > .assistant-area { position: relative; top: auto; margin-top: 0; transform: translateY(var(--suzanobot-deslocamento, 0px)); }
+}

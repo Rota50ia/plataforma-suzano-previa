@@ -1,0 +1,11 @@
+.progresso-card{margin-top:24px;padding:20px;border:1px solid #34342e;border-radius:12px;background:var(--gami-superficie);color:var(--gami-texto)}
+.progresso-topo{display:flex;align-items:baseline;justify-content:space-between;gap:12px;background:var(--gami-verde);color:#fff;border-radius:10px;padding:14px 16px}
+.progresso-topo h2{margin:0;font:700 20px/1.2 Georgia,'Times New Roman',serif}
+.progresso-xp{color:#fff;font-size:14px;font-weight:700;white-space:nowrap}
+.progresso-marco{display:flex;align-items:center;gap:12px;margin-top:16px;padding:14px;border-radius:10px;background:#11110f}
+.progresso-marco svg{width:40px;height:40px;flex:none;color:var(--gami-verde)}.progresso-marco span{display:block;color:#bdb7a8;font-size:13px;line-height:1.4}.progresso-marco strong{display:block;color:#f3f0e5;font-size:16px;line-height:1.35}
+.caminho{margin-top:20px}.caminho-titulo{display:flex;align-items:center;gap:12px}.caminho-titulo img{width:38px;height:38px;object-fit:contain;flex:none}.caminho-titulo h3{margin:0;color:#f3f0e5;font:700 17px/1.3 Georgia,'Times New Roman',serif}.caminho-titulo p{margin:3px 0 0;color:#c9c2b5;font-size:13px;line-height:1.4}
+.caminho-mensagem{margin:14px 0;color:#d2cbbd;font-size:14px;line-height:1.55}.caminho-mensagem strong{color:#f3f0e5}
+.progresso-colecao{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;margin-top:16px;padding-top:10px;border-top:1px solid #34342e;color:var(--gami-dourado);font-size:15px;font-weight:700;text-decoration:none}.progresso-colecao:hover{text-decoration:underline;text-underline-offset:3px}.progresso-colecao:focus-visible{outline:2px solid #f3d499;outline-offset:3px}
+.progresso-exemplo{margin:8px 0 0;color:#bdb7a8;font-size:12px;line-height:1.4}
+@media(max-width:850px){.progresso-card{padding:16px 14px}.progresso-topo h2{font-size:18px}}

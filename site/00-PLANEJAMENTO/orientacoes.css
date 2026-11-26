@@ -1,0 +1,29 @@
+/* Orientações da prévia: discretas, no fluxo da página e sem alterar o layout aprovado. */
+.novidades { margin: 0 0 20px; color: #f3f0e5; }
+.novidades summary { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; max-width: 100%; padding: 10px 16px; border: 1px solid #cfd263; border-radius: 10px; background: #cfd263; color: #101611; font: 700 16px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; cursor: pointer; list-style: none; }
+.novidades summary:hover { background: #e0e37e; }
+@property --novidades-brilho-angulo { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.novidades summary::before { content: ""; position: absolute; inset: -2px; z-index: 1; border-radius: inherit; padding: 2px; pointer-events: none; background: conic-gradient(from var(--novidades-brilho-angulo), transparent 0deg, transparent 275deg, rgba(228, 189, 115, .28) 310deg, #f8e4b7 338deg, rgba(228, 189, 115, .38) 352deg, transparent 360deg); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: novidades-brilho 4s linear infinite; }
+@keyframes novidades-brilho { to { --novidades-brilho-angulo: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .novidades summary::before { animation: none; } }
+.novidades summary::-webkit-details-marker { display: none; }
+.novidades summary::after { content: '+'; display: inline-grid; place-items: center; flex: 0 0 25px; width: 25px; height: 25px; border-radius: 50%; background: #101611; color: #cfd263; font-size: 18px; line-height: 1; }
+.novidades[open] summary::after { content: '−'; }
+.novidades summary:focus-visible, .dica-contextual button:focus-visible { outline: 2px solid #e4bd73; outline-offset: 3px; }
+.novidades-conteudo { max-width: 640px; margin-top: 3px; padding: 16px 20px; border: 1px solid #66583d; border-radius: 12px; background: #211f1a; color: #f3f0e5; text-align: left; font: 14px/1.55 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.novidades-conteudo p { margin: 0 0 10px; color: #f3f0e5; }
+.novidades-conteudo ul { margin: 0; padding-left: 20px; }
+.novidades-conteudo li + li { margin-top: 8px; }
+.novidades-conteudo strong { color: var(--gami-lima-boas-vindas, #cfd263); }
+.novidades-boas-vindas { margin-top: -16px; text-align: center; }
+.novidades-boas-vindas .novidades-conteudo { margin: 20px auto 0; }
+@media (max-width: 600px) { .novidades-boas-vindas { margin-top: -7px; } }
+.novidades-inicio { margin: 12px 0 0; }
+.dica-contextual { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 12px 0; padding: 12px 14px; border: 1px solid #806b4a; border-radius: 10px; background: #28251e; color: #f3f0e5; font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-align: left; }
+.dica-contextual[hidden] { display: none; }
+.dica-contextual p { margin: 0; color: inherit; font: inherit; }
+.dica-contextual button { flex: none; min-width: 34px; min-height: 34px; margin: -5px -6px -5px 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #f1d09a; font: 22px/1 sans-serif; cursor: pointer; }
+.dica-contextual button:hover { background: #3a3326; }
+.assistant-area:has(> .dica-contextual) { flex-direction: column; align-items: flex-end; }
+.assistant-area > .dica-contextual { width: min(238px, 100%); }
+@media (max-width: 850px) { .assistant-area:has(> .dica-contextual) { align-items: center; } .assistant-area > .dica-contextual { width: min(260px, 100%); } }

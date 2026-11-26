@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Início — Suzano Express 2.0</title>
+<style>
+:root{color-scheme:dark;--bg:#11110f;--nav:#151512;--surface:#1b1b18;--line:#34342e;--text:#f3f0e5;--muted:#b1b0a4;--gold:#e4bd73;--soft-gold:#e7c78f;--serif:Georgia,'Times New Roman',serif;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.55 var(--sans);color:var(--text)}a{color:inherit;text-decoration:none}a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}::selection{background:#755e36;color:#fff}.layout{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}.side{background:var(--nav);border-right:1px solid #2e2e28;padding:28px 19px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}.brand{margin:0 5px 39px}.brand img{display:block;width:200px;max-width:100%;height:auto}.brand small{display:block;padding-left:48px;color:#b1b0a4;font-size:10px;letter-spacing:.13em;text-transform:uppercase}.section-label{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:700;margin:0 12px 12px}.nav{display:grid;gap:5px}.nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;color:#b1b0a4;font-size:13px}.nav-item.current{background:#302b22;color:#f4dfb8}.nav-item img{width:26px;height:26px}.side-footer{margin-top:auto;border-top:1px solid var(--line);padding:20px 10px 0;color:var(--muted);font-size:12px;line-height:1.65}.side-footer a{display:inline-block;color:#e8cea0;margin-top:9px;font-weight:650}.content{min-width:0}.bar{min-height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 48px;gap:16px}.crumb{font-size:12px;color:var(--muted)}.crumb strong{color:#ddd8ca}.preview{border:1px solid #66583d;border-radius:99px;color:#e2c797;padding:6px 11px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}.workspace{max-width:1320px;margin:auto;padding:46px 48px 80px}.welcome{max-width:720px;margin-bottom:37px}.welcome h1{font:400 46px/1.12 var(--serif);letter-spacing:-.03em;margin:0 0 12px}.welcome h1 em{color:var(--soft-gold);font-weight:400}.welcome p{color:var(--muted);margin:0;line-height:1.7}.heading{font:400 27px/1.2 var(--serif);margin:0 0 16px}.columns{display:grid;grid-template-columns:minmax(0,1fr) 290px;align-items:start;gap:22px}.resume{background:#1b1b18;border:1px solid #b9985d;border-radius:12px;overflow:hidden}.resume-inner{padding:30px 32px}.course-name{color:var(--gold);font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase}.resume h3{font:400 32px/1.15 var(--serif);margin:12px 0 9px}.resume p{color:var(--muted);margin:0;line-height:1.7}.resume .lesson{margin-top:19px;display:flex;align-items:center;gap:10px;color:#ddd6c7;font-size:13px}.lesson-mark{display:grid;place-items:center;width:30px;height:30px;flex:none;background:url('../prototipo-aula-01/assets/pandeiro.svg') center/contain no-repeat;color:#f3d499;font-size:11px;font-weight:650}.button{display:inline-flex;align-items:center;justify-content:center;gap:11px;margin-top:24px;padding:12px 18px;background:var(--gold);color:#1d1b17;border-radius:8px;font-weight:700;font-size:14px;min-height:44px}.button:hover{background:#f0ce8b}.resume-note{border-top:1px solid var(--line);padding:13px 32px;color:#b1b0a4;font-size:12px}.panel{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:24px}.panel h2,.panel h3{font:400 22px/1.2 var(--serif);margin:0 0 9px}.panel p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}.panel img{width:42px;height:42px;margin-bottom:16px}.state{display:block;color:#dfc28d;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-top:15px}.course-section{margin-top:45px}.course-row{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0;display:flex;align-items:center;gap:18px}.course-icon{width:48px;height:48px;flex:none}.course-copy{flex:1}.course-copy h3{font:400 21px/1.2 var(--serif);margin:0 0 5px}.course-copy p{color:var(--muted);margin:0;font-size:13px}.course-link{color:#e8cea0;font-weight:650;font-size:13px;white-space:nowrap}.course-link:hover{text-decoration:underline}.progress{margin-top:22px;color:var(--muted);font-size:13px;line-height:1.7}.progress strong{color:var(--text)}.footer{border-top:1px solid var(--line);margin-top:50px;padding-top:20px;color:var(--muted);font-size:12px}@media(max-width:1100px){.layout{grid-template-columns:220px minmax(0,1fr)}.workspace{padding-left:28px;padding-right:28px}.bar{padding:0 28px}.columns{grid-template-columns:minmax(0,1fr) 250px}}@media(max-width:850px){.layout{display:block}.side{position:static;height:auto;padding:17px 20px;border:0;border-bottom:1px solid var(--line)}.brand{margin:0}.brand img{width:185px}.side .section-label,.nav,.side-footer{display:none}.bar{min-height:55px;padding:0 20px}.workspace{padding:36px 20px 55px}.welcome h1{font-size:38px}.columns{grid-template-columns:1fr}.course-section{margin-top:36px}}@media(max-width:480px){.resume-inner{padding:25px 22px}.resume-note{padding:13px 22px}.resume h3{font-size:27px}.course-row{align-items:flex-start;flex-wrap:wrap}.course-link{margin-left:66px}.preview{font-size:11px}.welcome h1{font-size:34px}}
+
+/* Alinha o card de ajuda ao card de continuação, preservando o título acima. */
+@media(min-width:851px){
+ .columns>div{display:contents}
+ .columns>div>section:first-child{grid-column:1;grid-row:1}
+ .columns>div>.course-section{grid-column:1;grid-row:2;margin-top:23px}
+ .columns>.assistant-area{grid-column:2;grid-row:1 / 3;align-self:start;justify-self:end;position:sticky;top:20px;margin-top:48px;z-index:5}
+}
+
+/* Acesso ao SuzanoBoT; o assistente real ainda será implementado. */
+.bar{height:auto;min-height:76px}
+.bar-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.suzanobot-link{display:inline-flex;align-items:center;min-height:44px;color:#eee8dc;font-size:13px;white-space:nowrap}
+.suzanobot-link strong{font-family:Georgia,'Times New Roman',serif;font-size:15px;font-weight:400;font-style:italic;color:#e7c78f;margin-left:4px}
+.suzanobot-link:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:850px){.bar{min-height:55px}}
+@media(max-width:600px){.bar{padding-top:9px;padding-bottom:9px;flex-wrap:wrap}.bar-actions{gap:10px}.suzanobot-link{min-height:38px}.preview{font-size:11px}}
+
+/* Foto fornecida para o acesso ao SuzanoBoT na barra superior. */
+.suzanobot-link{gap:8px;border-left:1px solid #34342e;padding-left:15px}
+.suzanobot-avatar{width:30px;height:30px;display:inline-flex;flex:none;overflow:hidden;border-radius:50%;border:1px solid #806b4a;background:#032036;align-items:center;justify-content:center}
+.suzanobot-avatar img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.45)}
+.suzanobot-link strong{margin-left:0}
+@media(max-width:600px){.suzanobot-link{padding-left:10px}.suzanobot-avatar{width:28px;height:28px}}
+
+/* Robô original do moodboard na barra, sem moldura circular. */
+.suzanobot-avatar{position:relative;width:38px;height:43px;border:0;border-radius:0;background:transparent;overflow:hidden}
+.suzanobot-avatar img{position:absolute;width:148px;height:auto;max-width:none;left:-2px;top:-24px;object-fit:initial;transform:none}
+@media(max-width:600px){.suzanobot-avatar{width:38px;height:43px}}
+
+/* Recorte com fundo transparente para a barra superior. */
+.suzanobot-avatar img{position:static;width:100%;height:100%;max-width:100%;object-fit:contain;transform:scale(1.35) translateY(3px)}
+
+/* Brilho dourado percorre o contorno da cabeça do SuzanoBoT. */
+@property --cabeca-brilho-angulo{syntax:"<angle>";initial-value:0deg;inherits:false}
+.suzanobot-avatar,.bot-head{position:relative}
+.suzanobot-avatar::after,.bot-head::after{content:"";position:absolute;inset:3px;z-index:2;border-radius:7px;padding:1px;pointer-events:none;background:conic-gradient(from var(--cabeca-brilho-angulo),transparent 0deg,transparent 275deg,rgba(228,189,115,.28) 310deg,#f8e4b7 338deg,rgba(228,189,115,.38) 352deg,transparent 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:cabeca-brilho 4s linear infinite}
+@keyframes cabeca-brilho{to{--cabeca-brilho-angulo:360deg}}
+@media(prefers-reduced-motion:reduce){.suzanobot-avatar::after,.bot-head::after{animation:none}}
+
+/* Saudação e progresso demonstrativos, sem dados reais do aluno. */
+.resume-progress{max-width:430px;margin-top:22px}
+.resume-progress-label{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:#d6c3a4;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:9px}
+.resume-progress-track{height:6px;border-radius:4px;background:#383730;overflow:hidden}
+.resume-progress-fill{width:0%;height:100%;background:var(--gold);border-radius:4px}
+
+/* Tipografia mais compacta para a tela inicial em dispositivos móveis. */
+@media(max-width:850px){
+ body{font-size:14px}
+ .welcome h1,.heading,.resume h3,.panel h2,.panel h3,.course-copy h3{font-size:20px}
+ .welcome p,.resume p{font-size:14px}
+ .button{font-size:13px}
+}
+
+/* Acesso flutuante ao SuzanoBoT na tela inicial. */
+.assistant-area{display:flex;justify-content:flex-end}
+.assistant-shortcut{position:relative;max-width:100%;width:238px;border:1px solid #806b4a;background:#1b1b18;border-radius:12px;overflow:hidden}
+.assistant-shortcut summary{display:flex;align-items:center;gap:12px;min-height:68px;padding:12px 16px;cursor:pointer;list-style:none;color:#f3f0e5;font-size:13px;line-height:1.25}
+.assistant-shortcut summary::-webkit-details-marker{display:none}
+.assistant-shortcut summary:hover{background:#29261f}
+.assistant-shortcut summary:focus-visible{outline:2px solid #e4bd73;outline-offset:-3px}
+.assistant-shortcut summary strong{display:block;font:italic 21px/1.15 Georgia,'Times New Roman',serif;color:#e7c78f}
+.assistant-shortcut p{margin:0;border-top:1px solid var(--line);padding:13px 16px;color:#b1b0a4;font-size:12px;line-height:1.6}
+.bot-head{display:grid;place-items:center;width:42px;height:42px;flex:none;overflow:hidden}
+.assistant-shortcut summary .bot-head img{display:block;width:100%;height:100%;object-fit:contain;transform:scale(1.35) translateY(3px)}
+@property --suzanobot-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+.assistant-shortcut::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:conic-gradient(from var(--suzanobot-angle),transparent 0deg,transparent 275deg,rgba(228,189,115,.28) 310deg,#f8e4b7 338deg,rgba(228,189,115,.38) 352deg,transparent 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:suzanobot-border 4s linear infinite}
+@keyframes suzanobot-border{to{--suzanobot-angle:360deg}}
+@media(prefers-reduced-motion:reduce){.assistant-shortcut::before{animation:none}}
+@media(max-width:850px){.assistant-area{position:static}.assistant-shortcut{width:196px}.assistant-shortcut summary{min-height:56px;padding:8px 12px;gap:8px}.assistant-shortcut summary strong{font-size:18px}.bot-head{width:36px;height:36px}}
+
+
+/* Padrão móvel: botão do SuzanoBoT centralizado, no fluxo da página. */
+@media(max-width:850px){
+ .assistant-area{justify-content:center}
+ .assistant-shortcut{width:min(202px,100%)}
+ .assistant-shortcut summary{min-height:58px;padding:10px 14px;gap:10px;font-size:11px}
+ .assistant-shortcut summary strong{font-size:17px}
+ .bot-head{width:36px;height:36px}
+}
+</style>
+<link rel="stylesheet" href="../suzanobot-previa.css"><link rel="stylesheet" href="../gamificacao-design-system.css"><link rel="stylesheet" href="progresso.css"><link rel="stylesheet" href="../orientacoes.css"></head>
+<body>
+<div class="layout">
+<aside class="side" aria-label="Navegação da plataforma">
+  <div class="brand"><img src="../prototipo-aula-01/assets/assinatura-horizontal-escura.svg" alt="Suzano Express 2.0"><small>Seu caminho no pandeiro</small></div>
+  <p class="section-label">Seu aprendizado</p>
+  <nav class="nav" aria-label="Seções"><span class="nav-item current" aria-current="page"><img src="../../ICONOGRAFIA/icones/inicio.svg" alt="">Início</span><a class="nav-item" href="../prototipo-aula-01/index.html"><img src="../prototipo-aula-01/assets/aulas.svg" alt="">Minha aula</a><a class="nav-item" href="#apoio"><img src="../prototipo-aula-01/assets/ajuda.svg" alt="">Ajuda</a></nav>
+  <div class="side-footer">Precisa continuar por outro caminho?<br><a href="https://my.nutror.com/" target="_blank" rel="noopener noreferrer">Acessar o Curso Original ↗</a></div>
+</aside>
+<main class="content"><header class="bar"><div class="crumb"><strong>Início</strong> · Sua jornada no pandeiro</div><div class="bar-actions"><a class="suzanobot-link" href="#apoio" aria-label="Abrir prévia do SuzanoBoT"><span class="suzanobot-avatar"><img src="../prototipo-aula-01/assets/suzanobot-rosto-lima-plataforma.svg" alt=""></span><span>Pergunte ao <strong>SuzanoBoT</strong></span></a><a class="preview" href="../prototipo-boas-vindas/index.html">Testar boas-vindas</a><span class="preview">Prévia interna</span></div></header>
+<div class="workspace"><div class="welcome"><h1>Olá, <em>Edilson.</em></h1><p>Retome sua aula e siga praticando no seu ritmo.</p></div>
+<div class="columns"><div><section aria-labelledby="retomar"><h2 class="heading" id="retomar">Continuar estudando</h2><article class="resume"><div class="resume-inner"><div class="course-name">Curso de pandeiro · Iniciante</div><h3>Exercício 1 <span style="color:#e7c78f">(os 7 sons)</span></h3><p>Assista à aula com Marcos Suzano e encontre o apoio para estudar.</p><div class="lesson"><span class="lesson-mark">01</span><span>Exercícios iniciais · Aula 1</span></div><div class="resume-progress"><div class="resume-progress-label"><span>Seu progresso</span><span>0% · Exemplo</span></div><div class="resume-progress-track" role="img" aria-label="Exemplo ilustrativo de progresso: zero por cento"><div class="resume-progress-fill"></div></div></div><a class="button" href="../prototipo-aula-01/index.html">Continuar estudando <span aria-hidden="true">→</span></a></div><div class="resume-note">Nome, aula e progresso ilustrativos nesta prévia.</div></article></section>
+<section class="course-section" aria-labelledby="cursos"><h2 class="heading" id="cursos">Seu curso</h2><div class="course-row"><img class="course-icon" src="../prototipo-aula-01/assets/pandeiro.svg" alt=""><div class="course-copy"><h3>Suzano Express · Iniciante</h3><p>Aulas, apoio e prática em um só caminho.</p></div><a class="course-link" href="../prototipo-curso/index.html">Ver curso →</a></div><section class="progresso-card" aria-labelledby="progresso-heading">
+  <div class="progresso-topo"><h2 id="progresso-heading">Seu progresso</h2><span class="progresso-xp">0 XP</span></div>
+  <div class="progresso-marco"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="11" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="4" fill="currentColor"/></svg><div><span>Próximo marco</span><strong>Sua primeira prática</strong></div></div>
+  <div class="caminho">
+    <div class="caminho-titulo"><img src="../prototipo-aula-01/assets/pandeiro.svg" alt=""><div><h3>Seu caminho no pandeiro</h3><p>Seu aprendizado, no seu ritmo.</p></div></div>
+    <p class="caminho-mensagem"><strong>0 aulas praticadas</strong> · Seu caminho está começando. Cada aula que você marcar como praticada aparecerá no seu percurso.</p>
+  </div>
+  <a class="progresso-colecao" href="../prototipo-colecao/index.html"><span>Sua coleção · 0 de 14 cartões</span><span aria-hidden="true">›</span></a>
+  <p class="progresso-exemplo">Prévia visual: pontos, aula e ritmos são exemplos.</p>
+</section>
+</section></div>
+<aside class="assistant-area" id="apoio" aria-label="Ajuda do SuzanoBoT"><details class="assistant-shortcut"><summary><span class="bot-head" aria-hidden="true"><img src="../prototipo-aula-01/assets/suzanobot-rosto-lima-plataforma.svg" alt=""></span><span>Dúvidas? Fale com o <strong>SuzanoBoT</strong></span></summary><p>O SuzanoBoT está em planejamento para ajudar você durante seus estudos.</p></details></aside></div>
+<footer class="footer">Suzano Express 2.0 · Prévia local da tela inicial · <a href="https://my.nutror.com/" target="_blank" rel="noopener noreferrer" style="color:#e8cea0">Acessar o Curso Original</a></footer></div></main></div>
+<script src="../suzanobot-previa.js"></script><script src="../orientacoes.js" defer></script></body></html>
