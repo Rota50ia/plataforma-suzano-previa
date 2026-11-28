@@ -2,6 +2,8 @@
 
 A pasta `site/` contém uma prévia estática para revisão privada. **Não é a plataforma funcional e não deve ser aberta aos alunos.** Login individual de alunos, progresso real, SuzanoBot, suporte, compras e lembretes não estão implementados. O botão do assistente apenas informa que está em preparação. O vídeo de exemplo depende das permissões do Vimeo no domínio.
 
+Para retomar o projeto, consulte o [handoff de 28/11](HANDOFF-PROXIMA-SESSAO-2026-11-28.md). A documentação de revisão em `DOCUMENTACAO/` não integra o site e não deve ser enviada à pasta pública.
+
 ## Proteção antes dos arquivos
 
 1. No cPanel, crie uma pasta exclusiva para a prévia, por exemplo `public_html/previa-suzano`. Escolha uma pasta que não contenha outro site ou arquivos existentes.

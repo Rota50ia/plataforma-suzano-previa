@@ -1,0 +1,56 @@
+﻿item,aula,título no Vimeo,duração vídeo (s),situação técnica,nível médio (dBFS),pico (dBFS),transcrição automática,trechos detectados,indício textual
+1,Exercício 1 (os 7 sons),exercicio 1 ok,145,áudio extraído integralmente,-34.2,-10.3,disponível,22,nenhum; resultado inconclusivo
+2,Exercício 2 (sons médios),exercicio 2,273,áudio extraído integralmente,-33.2,-3.3,disponível,37,nenhum; resultado inconclusivo
+3,Exercício 3 (sons graves),exercicio 3 ok,147,áudio extraído integralmente,-30.7,-4.4,disponível,34,nenhum; resultado inconclusivo
+4,Exercício 4 (acentos),exercicio 4 acentos ok,162,áudio extraído integralmente,-36.7,-4.3,disponível,22,nenhum; resultado inconclusivo
+5,Exercício 5,exercicio 5 ok,73,áudio extraído integralmente,-32.4,-3.8,disponível,15,nenhum; resultado inconclusivo
+6,Baiãozinho Congada (exemplo),01 BAIÃOZINHO CONGADA (EXEMPLO),104,áudio extraído integralmente,-22.1,-3.0,disponível,1,nenhum; resultado inconclusivo
+7,Baiãozinho Congada (explicação),01 Baiãozinho congada EXPLI,97,áudio extraído integralmente,-27.7,-3.8,disponível,11,nenhum; resultado inconclusivo
+8,Baiãozinho Congada (câmera lenta),01 BAIÃOZINHO CONGADA (CAMERA LENTA),174,áudio extraído integralmente,-22.0,-2.6,disponível,0,nenhum; resultado inconclusivo
+9,Baião (exemplo),02 BAIÃO (EXEMPLO),97,áudio extraído integralmente,-25.5,-6.4,disponível,0,nenhum; resultado inconclusivo
+10,Baião (explicação),02 Baião EXPLI,119,áudio extraído integralmente,-22.3,-3.6,disponível,8,nenhum; resultado inconclusivo
+11,Baião (câmera lenta),02 BAIÃO (CAMERA LENTA),162,áudio extraído integralmente,-25.5,-4.9,disponível,0,nenhum; resultado inconclusivo
+12,Partido Alto 1 (exemplo),15 PARTIDO ALTO 1 (EXEMPLO),50,áudio extraído integralmente,-22.2,0.0,disponível,3,nenhum; resultado inconclusivo
+13,Partido Alto 1 (câmera lenta),15 PARTIDO ALTO 1 (CAMERA LENTA),83,áudio extraído integralmente,-19.9,0.0,disponível,0,nenhum; resultado inconclusivo
+14,Partido Alto 2 (exemplo),16 PARTIDO ALTO 2 (EXEMPLO),78,áudio extraído integralmente,-21.5,0.0,disponível,1,nenhum; resultado inconclusivo
+15,Partido Alto 2 (câmera lenta),16 PARTIDO ALTO 2 (CAMERA LENTA),130,áudio extraído integralmente,-19.4,0.0,disponível,1,nenhum; resultado inconclusivo
+16,Partido Alto 1 e 2 (explicação),15 Samba Partido Alto 1 e 2. EXPLImp4,151,áudio extraído integralmente,-21.3,-1.1,disponível,10,há palavra do título
+17,Samba tradicional (exemplo),13 SAMBA TRADICIONAL (EXEMPLO),81,áudio extraído integralmente,-24.6,0.0,disponível,1,nenhum; resultado inconclusivo
+18,Samba tradicional (explicação),13 Samba Tradicional EXPLI,134,áudio extraído integralmente,-23.6,-4.6,disponível,9,há palavra do título
+19,Samba tradicional (câmera lenta),13 SAMBA TRADICIONAL 1,136,áudio extraído integralmente,-19.7,0.0,disponível,1,nenhum; resultado inconclusivo
+20,Samba invertido (exemplo),14 SAMBA INVERTIDO (EXEMPLO),95,áudio extraído integralmente,-22.9,0.0,disponível,1,nenhum; resultado inconclusivo
+21,Samba invertido (explicação),14 Samba Invertido EXPLI,236,áudio extraído integralmente,-22.8,-1.2,disponível,9,há palavra do título
+22,Samba invertido (câmera lenta),14 SAMBA INVERTIDO (CAMERA LENTA),159,áudio extraído integralmente,-19.4,0.0,disponível,0,nenhum; resultado inconclusivo
+23,Ibí (exemplo),10 IBÍ (EXEMPLO),63,áudio extraído integralmente,-21.1,0.0,disponível,1,nenhum; resultado inconclusivo
+24,Ibí (explicação),10 Ibí EXPLI,160,áudio extraído integralmente,-22.0,-1.4,disponível,13,nenhum; resultado inconclusivo
+25,Ibí (câmera lenta),10 IBÍ (CAMERA LENTA),105,áudio extraído integralmente,-19.3,0.0,disponível,1,nenhum; resultado inconclusivo
+26,Congo (exemplo),06 CONGO (EXEMPLO),98,áudio extraído integralmente,-22.7,0.0,disponível,1,nenhum; resultado inconclusivo
+27,Congo (explicação),06 Congo EXPLI,217,áudio extraído integralmente,-23.9,-3.3,disponível,11,nenhum; resultado inconclusivo
+28,Congo (câmera lenta),06 CONGO (CAMERA LENTA),163,áudio extraído integralmente,-19.4,0.0,disponível,1,nenhum; resultado inconclusivo
+29,Ciranda (exemplo),04 CIRANDA (EXEMPLO),95,áudio extraído integralmente,-21.0,0.0,disponível,1,nenhum; resultado inconclusivo
+30,Ciranda (explicação),05 ciranda EXPLI,154,áudio extraído integralmente,-25.8,-2.9,disponível,6,nenhum; resultado inconclusivo
+31,Ciranda (câmera lenta),04 CIRANDA (CAMERA LENTA),159,áudio extraído integralmente,-19.0,0.0,disponível,1,nenhum; resultado inconclusivo
+32,Afro Latino (exemplo),18 AFRO-LATINO (EXEMPLO),69,áudio extraído integralmente,-23.1,0.0,disponível,1,nenhum; resultado inconclusivo
+33,Afro Latino (explicação),17 Afro Latino EXPLI,111,áudio extraído integralmente,-24.3,-0.7,disponível,10,nenhum; resultado inconclusivo
+34,Afro Latino (câmera lenta),18 AFRO-LATINO (CAMERA LENTA),114,áudio extraído integralmente,-19.5,0.0,disponível,1,nenhum; resultado inconclusivo
+35,Frevo (exemplo),17 FREVO (EXEMPLO),54,áudio extraído integralmente,-22.9,0.0,disponível,1,nenhum; resultado inconclusivo
+36,Frevo (explicação),16 Frevo EXPLI,94,áudio extraído integralmente,-25.8,-0.9,disponível,7,nenhum; resultado inconclusivo
+37,Frevo (câmera lenta),17 FREVO (CAMERA LENTA),90,áudio extraído integralmente,-18.9,0.0,disponível,1,nenhum; resultado inconclusivo
+38,Maracatu (exemplo),05 MARACATÚ (EXEMPLO),97,áudio extraído integralmente,-23.2,0.0,disponível,1,nenhum; resultado inconclusivo
+39,Maracatu (explicação),04 Maracatú EXPLI,134,áudio extraído integralmente,-22.9,-3.6,disponível,7,há palavra do título
+40,Maracatu (câmera lenta),05 MARACATÚ (CAMERA LENTA),161,áudio extraído integralmente,-19.4,0.0,disponível,1,nenhum; resultado inconclusivo
+41,Funk (exemplo),23 FUNK 2 (EXEMPLO),96,áudio extraído integralmente,-22.4,0.0,disponível,1,nenhum; resultado inconclusivo
+42,Funk (explicação),20 Funk 2 EXPLI,117,áudio extraído integralmente,-30.2,-3.9,disponível,4,nenhum; resultado inconclusivo
+43,Funk (câmera lenta),23 FUNK 2 (CAMERA LENTA),161,áudio extraído integralmente,-19.3,0.0,disponível,1,nenhum; resultado inconclusivo
+44,Batucada Congo (exemplo),24 BATUCADA CONGO (EXEMPLO),90,áudio extraído integralmente,-22.4,-7.2,disponível,0,nenhum; resultado inconclusivo
+45,Batucada Congo (explicação),21 Batucada Congo EXPLI,258,áudio extraído integralmente,-34.5,-7.7,disponível,27,há palavra do título
+46,Batucada Congo (câmera lenta),24 BATUCADA CONGO (CAMERA LENTA),151,áudio extraído integralmente,-22.4,-6.5,disponível,0,nenhum; resultado inconclusivo
+47,Solo Suzano,SOLO (ENCERRAMENTO),147,áudio extraído integralmente,-30.0,-9.8,disponível,0,nenhum; resultado inconclusivo
+48,Bem-vindo ao Teoria GIG,Bem Vindo ao Curso Teoria GIG,40,áudio extraído integralmente,-21.9,-0.4,disponível,4,há palavra do título
+49,Teoria GIG instruções,Teoria GIG instruções,49,áudio extraído integralmente,-20.3,0.0,disponível,5,há palavra do título
+50,Teoria GIG — Figuras e Pausas,Teoria GIG Figuras e Pausas,237,áudio extraído integralmente,-21.5,0.0,disponível,23,há palavra do título
+51,Teoria GIG exemplos de 1 a 4,Teoria GIG exemplos de 1 a 4,408,áudio extraído integralmente,-18.0,0.0,disponível,24,nenhum; resultado inconclusivo
+52,Teoria GIG exemplos de 5 a 8,Teoria GIG exemplos de 5 a 8,502,áudio extraído integralmente,-17.6,0.0,disponível,40,nenhum; resultado inconclusivo
+53,Teoria GIG exemplos de 9 a 11,Teoria GIG exemplos de 9 a 11,226,áudio extraído integralmente,-17.7,0.0,disponível,20,nenhum; resultado inconclusivo
+54,Bônus surpresa — Apostila com 66 ritmos e variações do Suzano Iniciante,,,sem vídeo: apostila,,,não se aplica,,pendente
+55,Entrevista Suzano,ENTREVISTA,1085,áudio extraído integralmente,-34.5,-6.0,disponível,206,nenhum; resultado inconclusivo
