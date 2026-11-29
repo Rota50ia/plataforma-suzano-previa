@@ -8,11 +8,15 @@
 
 > **Lembrete para quando configurar o SuzanoBot:** quando o acesso gratuito vencer após dois anos, encaminhar ao suporte pelo WhatsApp uma solicitação para avaliar nova liberação. A prova separada já identifica vencimentos fictícios e simula o aviso no terminal, sem renovar. Ainda faltam a aplicação de produção, o agendamento permanente e a ligação real ao WhatsApp. Ver `SUZANOBOT-GITHUB/ACESSO-LOCAL/LEIA-ME.md` e `SUZANOBOT-GITHUB/BASE-SUZANOBOT/SUPORTE-ALUNO-N8N.md` na pasta irmã; a prévia estática não executa essa automação.
 
-> **Visual das páginas aprovado por Edilson em 28/11:** manter a carinha laranja enviada por ele em início, curso e aula e usar `#FF9628` nas letras do nome SuzanoBot, sem alterar o desenho ou a tipografia existentes. Na aula, a marca original é colorida por CSS; os arquivos originais estão preservados. A escolha é para as páginas da prévia, não para alterar a identidade do bot em outros contextos. O envio ao GitHub não significa publicação no cPanel.
+> **Visual das páginas aprovado por Edilson em 28/11:** manter a carinha laranja enviada por ele em início, curso e aula e usar `#FF9628` nas letras do nome SuzanoBot, preservando o desenho original da marca. Posteriormente Edilson pediu o mesmo desenho da aula em todas as páginas. A escolha é para as páginas da prévia, não para alterar a identidade do bot em outros contextos. O envio ao GitHub não significa publicação no cPanel.
 
 > **Paleta:** Edilson incluiu o laranja `#FF9628`; ver [paleta de cores](DOCUMENTACAO/PALETA-CORES.md). O uso visual aprovado é o nome do SuzanoBot nas páginas da prévia.
 
 > **Menu da aula:** o item “Ajuda” foi restaurado no menu lateral e aponta para o espaço do SuzanoBot. Nesta prévia estática o bot e o suporte continuam em preparação. Na prova funcional separada passaram, posteriormente, 57 testes de acesso e 17 testes do piloto; isso não demonstra operação real.
+
+> **Padronização posterior:** a pedido de Edilson, início, curso e aula usam o mesmo desenho `› SuzanoBot_` da página da aula nos cabeçalhos e cards de ajuda, mantendo o laranja aprovado. A publicação no cPanel é uma operação separada do envio ao GitHub.
+
+> **Navegação das aulas:** a pedido de Edilson, a prévia estática abre os 55 itens pelo curso, com menu lateral clicável para o módulo atual, acesso à lista completa e links de aula anterior e próxima. Os 54 vídeos usam as referências provisórias do catálogo; o item 54 informa que a apostila está em preparação. A prática e os pontos são demonstrações sem persistência. A reprodução dos vídeos no endereço publicado e o conteúdo continuam sujeitos às conferências registradas. Consulte a [documentação da navegação](DOCUMENTACAO/NAVEGACAO-AULAS.md).
 
 ## Repositórios e cópias
 

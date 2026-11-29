@@ -1,4 +1,5 @@
 (() => {
+  if (document.documentElement.dataset.numeroAula && document.documentElement.dataset.numeroAula !== '1') return;
   const context = document.querySelector('.maincol > .context');
   if (!context) return;
   const check = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';

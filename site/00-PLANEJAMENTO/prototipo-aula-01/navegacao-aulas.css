@@ -1,0 +1,11 @@
+.side .module { min-height: 0; overflow-y: auto; }
+.aula-ver-todos { display: inline-block; margin: 0 12px 8px; color: #e8cea0; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.head h1.aula-titulo-longo { font-size: clamp(24px, 3vw, 38px); line-height: 1.16; }
+.head .lesson-badge { max-width: 45%; white-space: normal; }
+.aula-material-ausente { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; color: #d6c7a7; text-align: center; line-height: 1.6; }
+.aula-navegacao { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.aula-navegacao a { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid #806b4a; border-radius: 8px; padding: 10px 14px; color: #e8cea0; font-size: 13px; font-weight: 650; }
+.aula-navegacao a:hover { background: #302b22; }
+.pratica-start:disabled { opacity: .7; cursor: default; }
+@media (min-width: 851px) { .maincol > .aula-navegacao { grid-column: 1; grid-row: 6; margin-top: 0; } }
+@media (max-width: 850px) { .maincol > .aula-navegacao { order: 8; margin-top: 0; } .head .lesson-badge { max-width: 100%; } .head h1.aula-titulo-longo { font-size: 20px; } }
