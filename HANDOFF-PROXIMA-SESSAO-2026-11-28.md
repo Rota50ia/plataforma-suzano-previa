@@ -2,6 +2,18 @@
 
 **Registro:** 28 de novembro de 2026, após a triagem automática dos vídeos.
 
+> **Correção posterior de Edilson:** Teoria GIG, apostila e Iniciante são conteúdos independentes. Os exemplos do Teoria GIG vão de 1 a 11, sem a divisão 9A/9B antes presumida. A lista no Nutror agrupa os exemplos nos vídeos 1 a 4, 5 a 8 e 9 a 11. A revisão audiovisual continua pendente; não procurar partes 9A ou 9B.
+
+> **Continuidade:** a tela de boas-vindas desta prévia oferece “Sem meta por enquanto”. É uma demonstração estática: nenhuma escolha é salva. A prova funcional separada no repositório `suzano-bot-2.0` também passou a aceitar a ausência de meta e recebeu uma opção manual para tentar carregar vídeos novamente ou acessar o Nutror. As duas cópias continuam independentes; a publicação no cPanel é uma operação separada da atualização deste Git.
+
+> **Lembrete para quando configurar o SuzanoBot:** quando o acesso gratuito vencer após dois anos, encaminhar ao suporte pelo WhatsApp uma solicitação para avaliar nova liberação. A prova separada já identifica vencimentos fictícios e simula o aviso no terminal, sem renovar. Ainda faltam a aplicação de produção, o agendamento permanente e a ligação real ao WhatsApp. Ver `SUZANOBOT-GITHUB/ACESSO-LOCAL/LEIA-ME.md` e `SUZANOBOT-GITHUB/BASE-SUZANOBOT/SUPORTE-ALUNO-N8N.md` na pasta irmã; a prévia estática não executa essa automação.
+
+> **Visual das páginas aprovado por Edilson em 28/11:** manter a carinha laranja enviada por ele em início, curso e aula e usar `#FF9628` nas letras do nome SuzanoBot, sem alterar o desenho ou a tipografia existentes. Na aula, a marca original é colorida por CSS; os arquivos originais estão preservados. A escolha é para as páginas da prévia, não para alterar a identidade do bot em outros contextos. O envio ao GitHub não significa publicação no cPanel.
+
+> **Paleta:** Edilson incluiu o laranja `#FF9628`; ver [paleta de cores](DOCUMENTACAO/PALETA-CORES.md). O uso visual aprovado é o nome do SuzanoBot nas páginas da prévia.
+
+> **Menu da aula:** o item “Ajuda” foi restaurado no menu lateral e aponta para o espaço do SuzanoBot. Nesta prévia estática o bot e o suporte continuam em preparação. Na prova funcional separada passaram, posteriormente, 57 testes de acesso e 17 testes do piloto; isso não demonstra operação real.
+
 ## Repositórios e cópias
 
 - Este repositório é `Rota50ia/plataforma-suzano-previa`: contém a prévia estática em `site/` e sua documentação. A prévia não é uma plataforma funcional de alunos. O conteúdo de `DOCUMENTACAO/` não deve ser copiado para a pasta pública de hospedagem.
@@ -14,7 +26,7 @@
 - O catálogo do Iniciante tem 55 itens: 54 vídeos e uma apostila. Os 54 vídeos iniciaram em teste silenciado no domínio HTTPS em 28/11; os 54 IDs foram comparados com os players correspondentes no Nutror em duas datas. Isso não equivale à revisão de conteúdo ou direitos.
 - A triagem local extraiu os áudios dos 54 vídeos com duração compatível com a dos players, mediu níveis e processou reconhecimento automático de fala. Em oito vídeos não foi detectada fala, o que não caracteriza defeito. Há erros nas transcrições, inclusive repetições suspeitas na entrevista. Não usá-las como legendas aprovadas.
 - Os [resultados e limites](DOCUMENTACAO/REVISAO-AUTOMATICA-2026-11-28/ACOMPANHAMENTO.md), a [planilha técnica](DOCUMENTACAO/REVISAO-AUTOMATICA-2026-11-28/acompanhamento.csv) e as [observações por aula](DOCUMENTACAO/REVISAO-AUTOMATICA-2026-11-28/OBSERVACOES-INICIAIS.md) estão neste repositório. No Mac, a pasta `PLATAFORMA 2027 SUZANO/00-PLANEJAMENTO/REVISAO-AUTOMATICA-2026-11-28/` contém também áudios, transcrições, quadros, scripts e a triagem integral. Esse material bruto não foi incluído no Git.
-- Pontos inconclusivos: o complemento “sons médios” no título da aula 2; a relação entre as partes do exemplo 9 de Teoria GIG; e a correspondência musical entre exemplos, explicações e câmeras lentas. Nenhum deles foi declarado erro. Outros detalhes estão nas observações.
+- Pontos inconclusivos: o complemento “sons médios” no título da aula 2 e a correspondência musical entre exemplos, explicações e câmeras lentas. Nenhum deles foi declarado erro. A hipótese de partes 9A/9B foi descartada pelo esclarecimento posterior de Edilson. Outros detalhes estão nas observações.
 - Os vídeos de apoio de Felipe ainda não foram gravados. Manter o espaço provisório aprovado como no Exercício 1 e avançar nas frentes independentes; o tratamento dos bônus segue em aberto. Uma apostila de 13 páginas é candidata, mas versão, correspondência e direitos não foram aprovados. A cópia personalizada do Nutror não deve ser distribuída como está.
 
 ## Jornada e regras

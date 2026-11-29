@@ -1,5 +1,7 @@
 # Observações iniciais da revisão automática
 
+> **Correção posterior de Edilson:** Teoria GIG, apostila e curso Iniciante são independentes. Os exemplos do Teoria GIG vão de 1 a 11, sem a divisão 9A/9B antes levantada como hipótese. A observação histórica abaixo não deve ser usada como pendência para procurar essas partes.
+
 ## Item 1 — Exercício 1 (os 7 sons)
 
 - A fonte do player identificado no catálogo foi acessada pelo domínio autorizado. O vídeo informa 145 segundos; o áudio extraído tem aproximadamente 145 segundos.
@@ -37,5 +39,5 @@
 - **Item 50 — Teoria GIG, Figuras e Pausas:** a fala reconhecida no início menciona figuras de tempo e pausas, coerente com o título. A leitura das figuras mostradas em vídeo ainda não foi analisada.
 - **Item 51 — Teoria GIG, exemplos de 1 a 4:** a transcrição reconhece referências aos exercícios 1, 2, 3 e 4, com contagens. Isso é compatível com o intervalo anunciado, embora não comprove todas as partes de cada exercício nem a correção das figuras.
 - **Item 52 — Teoria GIG, exemplos de 5 a 8:** há referências reconhecidas aos exercícios 5, 6, 7 e 8 em diferentes momentos do vídeo. Isso é compatível com o intervalo anunciado, com a mesma limitação quanto à correção das figuras e à execução.
-- **Item 53 — Teoria GIG, exemplos de 9 a 11:** o reconhecimento identifica “9 letra C” no início e referências aos exercícios 10 e 11 depois. Um quadro aos 1s mostra uma explicação escrita sobre o exemplo 9, e um quadro aos 10s mostra uma partitura e um instrumento. Também foi examinado um quadro próximo do fim do item 52, que mostra execução e partitura, sem esclarecer a sequência. Não foi confirmado se existem partes 9A e 9B ou onde estariam; a falta delas na transcrição não prova que estejam ausentes do curso.
+- **Item 53 — Teoria GIG, exemplos de 9 a 11:** o reconhecimento automático sugere uma referência ao exemplo 9 e depois aos exemplos 10 e 11, mas pode errar palavras e letras. Um quadro aos 1s mostra uma explicação escrita sobre o exemplo 9, e um quadro aos 10s mostra uma partitura e um instrumento. **Correção de Edilson:** os exemplos vão de 1 a 11; não há a divisão 9A/9B presumida na análise inicial.
 - **Item 55 — Entrevista Suzano:** a transcrição sugere um relato sobre a trajetória do músico e sua relação com o pandeiro, coerente com o tema geral do título. O reconhecimento contém nomes incorretos e repetições suspeitas; em especial, por volta de 10min01s há uma sequência repetitiva que não deve ser atribuída ao falante sem conferir o áudio. Não publicar a transcrição automática como legenda ou texto final.

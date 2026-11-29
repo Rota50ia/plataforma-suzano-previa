@@ -2,7 +2,7 @@
 const screen = document.querySelector('#screen');
 const label = document.querySelector('#step-label');
 const progress = document.querySelector('#progress');
-const state = { step: 'origem', origem: null, aula: '', meta: 3, lembrete: null, dias: [], horario: '', editando: false };
+const state = { step: 'origem', origem: null, aula: '', meta: null, lembrete: null, dias: [], horario: '', editando: false };
 const diasSemana = [
   { id: 'seg', curto: 'Seg', nome: 'Segunda-feira' },
   { id: 'ter', curto: 'Ter', nome: 'Terça-feira' },
@@ -34,7 +34,7 @@ function render() {
     const opts = AULAS.map((a,i) => `<option value="${i+1}" ${state.aula === String(i+1) ? 'selected' : ''}>Aula ${String(i+1).padStart(2,'0')} · ${esc(a)}</option>`);
     screen.innerHTML = heading('Qual foi a última aula que você concluiu?', 'Que bom ter você de volta! Escolha uma aula ou diga que não se lembra. Você poderá mudar essa escolha.') + `<label class="field-label" for="aula">Última aula concluída</label><select class="select" id="aula"><option value="">Selecione uma opção</option><option value="nao-lembro" ${state.aula === 'nao-lembro' ? 'selected' : ''}>Não me lembro</option><optgroup label="Módulo 1 · Exercícios iniciais">${opts.slice(0,5).join('')}</optgroup><optgroup label="Módulo 2 · Bem-vindo ao mundo do pandeiro">${opts.slice(5).join('')}</optgroup></select><p class="note">Essa informação é declarada por você. Ela não representa uma importação do seu histórico.</p>` + actions();
   } else if (state.step === 'meta') {
-    screen.innerHTML = heading('Quantos dias por semana você quer praticar?', 'Escolha uma meta que caiba na sua rotina. Você poderá mudá-la quando quiser.') + `<div class="choices goals">${[2,3,5].map(n=>choice('meta',n,String(n),'dias por semana',state.meta===n)).join('')}</div>` + actions();
+    screen.innerHTML = heading('Quer definir uma meta semanal?', 'A meta é opcional. Escolha o que combina com sua rotina; você pode mudar depois.') + `<div class="choices goals">${choice('meta','sem-meta','Sem meta por enquanto','Quero praticar no meu ritmo.',state.meta===null)}${[2,3,5].map(n=>choice('meta',n,String(n),'dias por semana',state.meta===n)).join('')}</div>` + actions();
   } else if (state.step === 'lembrete') {
     const dias = diasSemana.map(d => `<label class="day-choice"><input type="checkbox" name="dia" value="${d.id}" aria-label="${d.nome}" ${state.dias.includes(d.id) ? 'checked' : ''}><span>${d.curto}</span></label>`).join('');
     screen.innerHTML = heading('Quer receber lembretes para praticar?', 'Você decide se gostaria de receber lembretes por e-mail durante a sua jornada.') + `<div class="choices">${choice('lembrete','sim','Sim, gostaria','Quero receber lembretes por e-mail.',state.lembrete==='sim')}${choice('lembrete','nao','Agora não','Prefiro seguir sem lembretes.',state.lembrete==='nao')}</div><div class="reminder-settings" id="reminder-settings" ${state.lembrete === 'sim' ? '' : 'hidden'}><fieldset class="day-fieldset"><legend>Em quais dias?</legend><p class="note day-help">Escolha os dias em que você quer receber o e-mail.</p><div class="day-choices">${dias}</div></fieldset><label class="field-label" for="horario">Em qual horário?</label><input class="time-input" id="horario" type="time" value="${esc(state.horario)}"><p class="note">Você poderá alterar essas escolhas quando quiser.</p></div><p class="note">Nesta prévia, suas escolhas não são salvas e nenhum e-mail é enviado.</p>` + actions(true,'Ver resumo');
@@ -45,7 +45,8 @@ function render() {
     const lembreteResumo = state.lembrete === 'sim'
       ? `Por e-mail<br><span class="note">${diasSemana.filter(d => state.dias.includes(d.id)).map(d => d.nome).join(', ')} · ${esc(state.horario)}</span>`
       : 'Agora não';
-    screen.innerHTML = heading('Tudo pronto para começar.', 'Confira suas escolhas e siga para a prévia do curso.') + `<dl class="summary"><div class="summary-row"><dt>Sua experiência</dt><dd>${last}${state.origem === 'antigo' ? '<br><span class="note">Informação declarada por você</span>' : ''}<button type="button" class="link-button" data-edit="${state.origem === 'antigo' ? 'aula' : 'origem'}">Alterar</button></dd></div><div class="summary-row"><dt>Próximo passo sugerido</dt><dd>${esc(nextLesson())}</dd></div><div class="summary-row"><dt>Meta semanal</dt><dd>${state.meta} dias por semana<button type="button" class="link-button" data-edit="meta">Alterar</button></dd></div><div class="summary-row"><dt>Lembretes</dt><dd>${lembreteResumo}<button type="button" class="link-button" data-edit="lembrete">Alterar</button></dd></div></dl><p class="info">${state.origem === 'antigo' && state.aula !== 'nao-lembro' && state.aula !== '47' ? 'Na prévia do curso, apenas a primeira aula abre uma página de exemplo.' : 'Explore as aulas e encontre um ritmo confortável para você.'}</p><div class="actions"><button class="secondary" type="button" data-action="back">Voltar</button><a class="primary complete-link" href="${destination}">${button}</a></div>`;
+    const metaResumo = state.meta === null ? 'Sem meta por enquanto' : `${state.meta} dias por semana`;
+    screen.innerHTML = heading('Tudo pronto para começar.', 'Confira suas escolhas e siga para a prévia do curso.') + `<dl class="summary"><div class="summary-row"><dt>Sua experiência</dt><dd>${last}${state.origem === 'antigo' ? '<br><span class="note">Informação declarada por você</span>' : ''}<button type="button" class="link-button" data-edit="${state.origem === 'antigo' ? 'aula' : 'origem'}">Alterar</button></dd></div><div class="summary-row"><dt>Próximo passo sugerido</dt><dd>${esc(nextLesson())}</dd></div><div class="summary-row"><dt>Meta semanal</dt><dd>${metaResumo}<button type="button" class="link-button" data-edit="meta">Alterar</button></dd></div><div class="summary-row"><dt>Lembretes</dt><dd>${lembreteResumo}<button type="button" class="link-button" data-edit="lembrete">Alterar</button></dd></div></dl><p class="info">${state.origem === 'antigo' && state.aula !== 'nao-lembro' && state.aula !== '47' ? 'Na prévia do curso, apenas a primeira aula abre uma página de exemplo.' : 'Explore as aulas e encontre um ritmo confortável para você.'}</p><div class="actions"><button class="secondary" type="button" data-action="back">Voltar</button><a class="primary complete-link" href="${destination}">${button}</a></div>`;
   }
   const next = screen.querySelector('[data-action="next"]');
   if (next) next.disabled = (state.step === 'origem' && !state.origem) || (state.step === 'aula' && !state.aula) || (state.step === 'lembrete' && (!state.lembrete || (state.lembrete === 'sim' && (!state.dias.length || !state.horario))));
@@ -55,7 +56,7 @@ function render() {
 screen.addEventListener('change', e => {
   if (e.target.name === 'origem') { state.origem = e.target.value; state.aula = ''; }
   if (e.target.id === 'aula') state.aula = e.target.value;
-  if (e.target.name === 'meta') state.meta = Number(e.target.value);
+  if (e.target.name === 'meta') state.meta = e.target.value === 'sem-meta' ? null : Number(e.target.value);
   if (e.target.name === 'lembrete') state.lembrete = e.target.value;
   if (e.target.name === 'dia') {
     state.dias = e.target.checked ? [...new Set([...state.dias, e.target.value])] : state.dias.filter(d => d !== e.target.value);
