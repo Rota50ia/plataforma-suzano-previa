@@ -8,6 +8,13 @@ from types import SimpleNamespace
 from urllib.parse import urlencode
 
 import app
+import confirmacao_email_ficticia as confirmacao
+
+
+def confirmar_email_ficticio(db, aluno):
+    endereco = confirmacao.email_da_conta(aluno)
+    codigo = confirmacao.emitir(db, aluno, endereco)
+    assert confirmacao.confirmar(db, aluno, endereco, codigo)
 
 
 class AcessoProgressoTest(unittest.TestCase):
@@ -16,6 +23,8 @@ class AcessoProgressoTest(unittest.TestCase):
         self.path = Path(self.tmp.name) / 'teste.sqlite3'
         self.db = app.conectar(self.path)
         app.preparar(self.db, date(2026, 12, 6))
+        for aluno in ('dani', 'eli', 'gabi'):
+            confirmar_email_ficticio(self.db, aluno)
         self.hoje = date(2026, 12, 6)
 
     def tearDown(self):
@@ -116,6 +125,9 @@ class IntegracaoVisualTest(unittest.TestCase):
         self.path = Path(self.tmp.name) / 'teste.sqlite3'
         with app.conectar(self.path) as db:
             app.preparar(db)
+            for aluno in ('dani', 'eli', 'gabi'):
+                confirmar_email_ficticio(db, aluno)
+        self.server = SimpleNamespace(db_path=self.path, caixa_ficticia=app.CaixaFicticia())
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -127,7 +139,7 @@ class IntegracaoVisualTest(unittest.TestCase):
             def end_headers(self): pass
             def send_error(self, status, *args): self.status = status
         handler = HandlerTeste.__new__(HandlerTeste)
-        handler.server = SimpleNamespace(db_path=self.path)
+        handler.server = self.server
         handler.path = path
         handler.headers = {'Cookie': f'suzano_demo={aluno}'} if aluno else {}
         handler.wfile = io.BytesIO()
@@ -190,6 +202,24 @@ class IntegracaoVisualTest(unittest.TestCase):
         dados.update({'identidade': 'sim', 'vinculo': 'sim', 'direito': 'sim', 'acao': 'liberar', 'email': 'confirmado_ficticio', 'revisao_humana': 'sim'})
         self.assertEqual(self.request('/revisao', dados=dados)[0], 303)
         self.assertEqual(self.request('/api/progresso', 'eli')[0], 200)
+
+    def test_fluxo_visual_exige_codigo_ficticio_antes_de_marcar_confirmado(self):
+        with app.conectar(self.path) as db:
+            db.execute("INSERT INTO alunos VALUES ('fabi', 'Fabi — aguardando conferência', 'pendente', NULL, NULL)")
+        dados = {'aluno': 'fabi', 'identidade': 'sim', 'vinculo': 'sim', 'direito': 'sim',
+                 'acao': 'liberar', 'relacao': 'mesma_pessoa', 'email': 'confirmado_ficticio', 'revisao_humana': 'sim'}
+        self.assertEqual(self.request('/revisao', dados=dados)[0], 400)
+        status, body = self.request('/confirmacao', dados={'aluno': 'fabi', 'acao': 'emitir'})
+        self.assertEqual(status, 200)
+        self.assertNotIn('<strong>', body.decode())
+        import re
+        status, caixa = self.request('/caixa-ficticia?aluno=fabi')
+        self.assertEqual(status, 200)
+        codigo = re.search(r'<strong>([^<]+)</strong>', caixa.decode()).group(1)
+        self.assertEqual(self.request('/confirmacao', dados={'aluno': 'fabi', 'acao': 'confirmar', 'codigo': codigo})[0], 303)
+        self.assertIsNone(self.server.caixa_ficticia.consultar('fabi'))
+        self.assertEqual(self.request('/revisao', dados=dados)[0], 303)
+        self.assertEqual(self.request('/api/progresso', 'fabi')[0], 200)
 
 
 if __name__ == '__main__':

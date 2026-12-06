@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Demonstração local com contas fictícias; não é um serviço de produção."""
+import argparse
 import html
 import json
 import mimetypes
@@ -9,6 +10,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.cookies import SimpleCookie
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
+
+import confirmacao_email_ficticia as confirmacao
+from correio_ficticio import CaixaFicticia
 
 ROOT = Path(__file__).resolve().parent
 CATALOG_FILE = ROOT.parent / 'site/00-PLANEJAMENTO/catalogo-aulas-previa.js'
@@ -59,6 +63,7 @@ def conectar(path=DB_FILE):
       revisao_humana INTEGER NOT NULL
     );
     ''')
+    confirmacao.preparar_confirmacoes(db)
     return db
 
 
@@ -71,6 +76,7 @@ def preparar(db, hoje=None):
         ('dani', 'Dani — aguardando conferência', 'pendente', None, None),
         ('eli', 'Eli — aguardando conferência', 'pendente', None, None),
         ('gabi', 'Gabi — aguardando conferência', 'pendente', None, None),
+        ('iara', 'Iara — aguardando conferência', 'pendente', None, None),
     ]
     with db:
         db.executemany('INSERT OR IGNORE INTO alunos VALUES (?, ?, ?, ?, ?)', exemplos)
@@ -114,6 +120,8 @@ def processar_conferencia(db, aluno, conferencias, acao, hoje=None, relacao='nao
         ja_liberado = db.execute('SELECT 1 FROM liberacoes_ficticias WHERE aluno = ?', (aluno,)).fetchone()
         if not linha or linha != ('pendente', None, None) or ja_liberado:
             raise ValueError('Esta conta não está disponível para uma primeira liberação.')
+        if email == 'confirmado_ficticio' and not confirmacao.foi_confirmado(db, aluno):
+            raise ValueError('Confirme primeiro o código fictício de e-mail desta conta.')
         db.execute('''INSERT INTO conferencias_ficticias VALUES (?, ?, ?, ?, 'Eduzz', strftime('%Y-%m-%dT%H:%M:%fZ','now'))
             ON CONFLICT(aluno) DO UPDATE SET identidade=excluded.identidade, vinculo=excluded.vinculo,
             direito=excluded.direito, fonte=excluded.fonte, atualizado_em=excluded.atualizado_em''',
@@ -223,8 +231,16 @@ def pagina_revisao(db, mensagem=''):
         vinculo = db.execute('SELECT relacao FROM vinculos_ficticios WHERE aluno = ?', (ident,)).fetchone()
         relacao = vinculo[0] if vinculo else 'nao_informado'
         verificacao = db.execute('SELECT email, revisao_humana FROM verificacoes_ficticias WHERE aluno = ?', (ident,)).fetchone() or ('pendente', 0)
+        email_confirmado = confirmacao.foi_confirmado(db, ident)
+        if verificacao[0] == 'confirmado_ficticio' and not email_confirmado:
+            verificacao = ('pendente', verificacao[1])
+        if email_confirmado and verificacao[0] == 'pendente':
+            verificacao = ('confirmado_ficticio', verificacao[1])
+        opcoes_verificacao = [('pendente', 'Pendente'), ('revisao_whatsapp', 'Exceção: analisar pelo WhatsApp')]
+        if email_confirmado:
+            opcoes_verificacao.append(('confirmado_ficticio', 'E-mail confirmado na simulação'))
         opcoes_email = ''.join(f'<option value="{e(valor)}"{" selected" if valor == verificacao[0] else ""}>{e(rotulo)}</option>' for valor, rotulo in [
-            ('pendente', 'Pendente'), ('confirmado_ficticio', 'E-mail confirmado na simulação'), ('revisao_whatsapp', 'Exceção: analisar pelo WhatsApp')])
+            *opcoes_verificacao])
         opcoes_relacao = ''.join(f'<option value="{e(valor)}"{" selected" if valor == relacao else ""}>{e(rotulo)}</option>' for valor, rotulo in [
             ('nao_informado', 'Ainda não informado'), ('mesma_pessoa', 'O próprio aluno comprou'), ('pessoas_diferentes', 'Outra pessoa comprou')])
         checked = [' checked' if item else '' for item in revisao]
@@ -235,6 +251,7 @@ def pagina_revisao(db, mensagem=''):
         <p><label><input type="checkbox" name="vinculo" value="sim"{checked[1]}> Pessoa vinculada ao aluno correto, mesmo se o comprador for outra pessoa</label></p>
         <p><label><input type="checkbox" name="direito" value="sim"{checked[2]}> Direito ao Iniciante conferido na Eduzz</label></p>
         <p><label>Confirmação de e-mail (simulada): <select name="email">{opcoes_email}</select></label></p>
+        <p><a href="/confirmacao?aluno={e(ident)}">Testar código de e-mail fictício →</a></p>
         <p><label><input type="checkbox" name="revisao_humana" value="sim"{" checked" if verificacao[1] else ""}> Revisão humana concluída na simulação</label></p>
         <p>Nenhum e-mail ou mensagem é enviado por esta tela. No caso de exceção, a revisão humana inclui a conferência pelo WhatsApp.</p>
         <button type="submit" name="acao" value="salvar">Salvar conferência pendente</button>
@@ -248,7 +265,60 @@ def pagina_revisao(db, mensagem=''):
     body{{font:16px/1.5 system-ui,sans-serif;background:#f5f4ef;color:#242424;margin:0}}main{{max-width:850px;margin:auto;padding:24px}}.aviso{{background:#fff0d7;padding:12px;border-radius:8px}}section{{background:white;padding:16px;border-radius:10px}}button{{font:inherit;padding:10px;border-radius:6px;border:1px solid #777;background:#ff9628;cursor:pointer}}a{{color:#764000}}</style><main>{corpo}</main></html>'''
 
 
+def pagina_confirmacao(db, aluno, mensagem=''):
+    linha = db.execute("SELECT nome FROM alunos WHERE id = ? AND situacao = 'pendente'", (aluno,)).fetchone()
+    if not linha:
+        raise ValueError('Conta fictícia indisponível para confirmação.')
+    endereco = confirmacao.email_da_conta(aluno)
+    corpo = f'''<h1>Teste de confirmação de e-mail</h1><p class="aviso">Simulação local. Não há envio de e-mail e nenhum endereço real é utilizado.</p>
+    <p>Conta fictícia: {e(linha[0].split(' — ')[0])} · E-mail fictício: {e(endereco)}</p><p><a href="/revisao">← Voltar à conferência</a></p>'''
+    if mensagem:
+        corpo += f'<p role="status" class="aviso">{e(mensagem)}</p>'
+    if confirmacao.foi_confirmado(db, aluno):
+        corpo += '<p>O código fictício foi confirmado. Volte à conferência para continuar a revisão humana.</p>'
+    else:
+        corpo += f'''<form method="post" action="/confirmacao"><input type="hidden" name="aluno" value="{e(aluno)}"><button name="acao" value="emitir">Gerar código fictício</button></form>'''
+        corpo += f'<p><a href="/caixa-ficticia?aluno={e(aluno)}">Abrir caixa de e-mail fictícia →</a></p>'
+        corpo += f'''<form method="post" action="/confirmacao"><input type="hidden" name="aluno" value="{e(aluno)}"><p><label>Código fictício: <input name="codigo" autocomplete="off" required></label></p><button name="acao" value="confirmar">Confirmar código</button></form>'''
+    return f'''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Confirmação fictícia</title><style>
+    body{{font:16px/1.5 system-ui,sans-serif;background:#f5f4ef;color:#242424;margin:0}}main{{max-width:850px;margin:auto;padding:24px}}.aviso{{background:#fff0d7;padding:12px;border-radius:8px}}button,input{{font:inherit;padding:10px;border-radius:6px;border:1px solid #777}}button{{background:#ff9628;cursor:pointer}}a{{color:#764000}}</style><main>{corpo}</main></html>'''
+
+
 class Handler(BaseHTTPRequestHandler):
+    def mostrar_confirmacao(self, aluno, mensagem='', status=200):
+        try:
+            with conectar(self.server.db_path) as db:
+                body = pagina_confirmacao(db, aluno, mensagem).encode('utf-8')
+        except ValueError:
+            self.mostrar_revisao('Conta fictícia indisponível para confirmação.', status=400)
+            return
+        self.send_response(status)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(body)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(body)
+
+    def mostrar_caixa_ficticia(self, aluno):
+        try:
+            endereco = confirmacao.email_da_conta(aluno)
+            with conectar(self.server.db_path) as db:
+                linha = db.execute("SELECT 1 FROM alunos WHERE id = ? AND situacao = 'pendente'", (aluno,)).fetchone()
+            if not linha:
+                raise ValueError('Conta indisponível.')
+            codigo = self.server.caixa_ficticia.consultar(aluno)
+        except ValueError:
+            self.mostrar_revisao('Conta fictícia indisponível.', status=400)
+            return
+        conteudo = f'<p>Seu código fictício é: <strong>{e(codigo)}</strong></p>' if codigo else '<p>Nenhuma mensagem fictícia recebida. Gere um código na tela de confirmação.</p>'
+        body = f'''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Caixa fictícia</title><main style="font:16px/1.5 system-ui;max-width:850px;margin:auto;padding:24px"><h1>Caixa de e-mail fictícia</h1><p>Isto é uma simulação. Nenhuma mensagem real foi enviada.</p><p>Destinatário fictício: {e(endereco)}</p>{conteudo}<p><a href="/confirmacao?aluno={e(aluno)}">← Voltar para confirmar o código</a></p></main></html>'''.encode('utf-8')
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(body)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(body)
+
     def mostrar_revisao(self, mensagem='', status=200):
         with conectar(self.server.db_path) as db:
             body = pagina_revisao(db, mensagem).encode('utf-8')
@@ -326,8 +396,14 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         if url.path == '/revisao':
             resultado = parse_qs(url.query).get('resultado', [''])[0]
-            mensagens = {'ok': 'Liberação fictícia registrada por dois anos.', 'salvo': 'Conferência salva; acesso permanece pendente.'}
+            mensagens = {'ok': 'Liberação fictícia registrada por dois anos.', 'salvo': 'Conferência salva; acesso permanece pendente.', 'email_ok': 'Código de e-mail fictício confirmado; conclua a revisão humana.'}
             self.mostrar_revisao(mensagens.get(resultado, ''))
+            return
+        if url.path == '/confirmacao':
+            self.mostrar_confirmacao(parse_qs(url.query).get('aluno', [''])[0])
+            return
+        if url.path == '/caixa-ficticia':
+            self.mostrar_caixa_ficticia(parse_qs(url.query).get('aluno', [''])[0])
             return
         if url.path.startswith('/site/'):
             self.arquivo_visual(url.path)
@@ -362,6 +438,27 @@ class Handler(BaseHTTPRequestHandler):
             if tamanho < 1 or tamanho > 4096:
                 raise ValueError('Solicitação inválida.')
             params = parse_qs(self.rfile.read(tamanho).decode('utf-8'))
+            if urlsplit(self.path).path == '/confirmacao':
+                aluno, acao = params['aluno'][0], params['acao'][0]
+                endereco = confirmacao.email_da_conta(aluno)
+                with conectar(self.server.db_path) as db:
+                    if acao == 'emitir':
+                        confirmacao.emitir_e_entregar(db, self.server.caixa_ficticia, aluno)
+                        self.mostrar_confirmacao(aluno, mensagem='Código entregue à caixa de e-mail fictícia.')
+                        return
+                    if acao == 'confirmar':
+                        correto = confirmacao.confirmar(db, aluno, endereco, params.get('codigo', [''])[0])
+                        if not correto:
+                            self.mostrar_confirmacao(aluno, mensagem='Código inválido, vencido ou já utilizado.', status=400)
+                            return
+                        self.server.caixa_ficticia.remover(aluno)
+                    else:
+                        raise ValueError('Ação inválida.')
+                self.send_response(303)
+                self.send_header('Location', '/revisao?resultado=email_ok')
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+                return
             if urlsplit(self.path).path == '/revisao':
                 aluno = params['aluno'][0]
                 conferencias = {chave for chave in ('identidade', 'vinculo', 'direito') if params.get(chave) == ['sim']}
@@ -394,16 +491,24 @@ class Handler(BaseHTTPRequestHandler):
                 self.json_resposta(400, {'erro': 'Não foi possível salvar esta ação.'})
             elif urlsplit(self.path).path == '/revisao':
                 self.mostrar_revisao(str(erro) if isinstance(erro, ValueError) else 'Solicitação inválida.', status=400)
+            elif urlsplit(self.path).path == '/confirmacao':
+                self.mostrar_revisao('Não foi possível concluir a confirmação fictícia.', status=400)
             else:
                 self.mostrar(mensagem='Não foi possível realizar esta ação.', status=400)
 
 
 def main():
+    parser = argparse.ArgumentParser(description='Demonstração local com contas fictícias')
+    parser.add_argument('--porta', type=int, default=8765, help='porta local para a demonstração (padrão: 8765)')
+    args = parser.parse_args()
+    if not 1 <= args.porta <= 65535:
+        parser.error('a porta deve estar entre 1 e 65535')
     with conectar() as db:
         preparar(db)
-    servidor = ThreadingHTTPServer(('127.0.0.1', 8765), Handler)
+    servidor = ThreadingHTTPServer(('127.0.0.1', args.porta), Handler)
     servidor.db_path = DB_FILE
-    print('Abra http://127.0.0.1:8765 — encerre com Ctrl+C', flush=True)
+    servidor.caixa_ficticia = CaixaFicticia()
+    print(f'Abra http://127.0.0.1:{args.porta} — encerre com Ctrl+C', flush=True)
     servidor.serve_forever()
 
 

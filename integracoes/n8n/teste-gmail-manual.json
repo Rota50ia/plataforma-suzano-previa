@@ -1,0 +1,55 @@
+{
+  "name": "Suzano Express - Teste manual de envio Gmail",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d1926ac3-ad49-460f-bd95-f06306746b15",
+      "name": "Iniciar teste manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const mensagem = [\n  'From: suzanoexpresspandeiro@gmail.com',\n  'To: suzanoexpresspandeiro@gmail.com',\n  'Subject: Teste de envio - Suzano Express',\n  'MIME-Version: 1.0',\n  'Content-Type: text/plain; charset=UTF-8',\n  '',\n  'Esta mensagem confirma um teste manual de envio da Suzano Express.',\n  'Nenhum aluno foi contatado e nenhum acesso foi liberado.'\n].join('\\r\\n');\nconst raw = Buffer.from(mensagem, 'utf8').toString('base64').replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\nreturn [{ json: { raw } }];"
+      },
+      "id": "8a59048c-e41d-4cf2-95b4-1bc41ba88522",
+      "name": "Preparar mensagem de teste",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ raw: $json.raw }) }}",
+        "options": {}
+      },
+      "id": "bf3b86fb-cdf2-48bf-af4f-b61216c25eb3",
+      "name": "Enviar somente para a caixa da Suzano",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 0]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Iniciar teste manual": {
+      "main": [[{"node": "Preparar mensagem de teste", "type": "main", "index": 0}]]
+    },
+    "Preparar mensagem de teste": {
+      "main": [[{"node": "Enviar somente para a caixa da Suzano", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  }
+}
