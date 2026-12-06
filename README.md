@@ -1,6 +1,6 @@
 # Suzano Express — prévia visual privada
 
-> **Próxima sessão — 28/11/2026:** comece pelo [handoff atualizado](HANDOFF-PROXIMA-SESSAO-2026-11-28.md) e pelos [resultados da triagem automática](DOCUMENTACAO/REVISAO-AUTOMATICA-2026-11-28/ACOMPANHAMENTO.md). A triagem não equivale à aprovação integral do conteúdo, do áudio ou dos direitos.
+> **Próxima sessão — 06/12/2026:** comece pelo [handoff de acesso e progresso](HANDOFF-PROXIMA-SESSAO-2026-12-06.md). O [handoff de 28/11](HANDOFF-PROXIMA-SESSAO-2026-11-28.md) e os [resultados da triagem automática](DOCUMENTACAO/REVISAO-AUTOMATICA-2026-11-28/ACOMPANHAMENTO.md) preservam o histórico. A triagem não equivale à aprovação integral do conteúdo, do áudio ou dos direitos.
 
 Prévia estática para revisão da interface da plataforma. O conteúdo está em `site/`.
 
@@ -10,4 +10,6 @@ Este projeto é uma demonstração visual: acesso de alunos, progresso real, com
 
 Consulte a [documentação da navegação](DOCUMENTACAO/NAVEGACAO-AULAS.md) para ver o funcionamento, os arquivos e os limites da prévia, e a [paleta de cores](DOCUMENTACAO/PALETA-CORES.md) para as decisões visuais.
 
-As provas locais de acesso e progresso estão no repositório separado `Rota50ia/suzano-bot-2.0`, que mantém suas próprias alterações e não é sincronizado com esta prévia. Os áudios e as transcrições dos vídeos permanecem apenas no ambiente local de revisão e não integram este repositório.
+Uma [prova local de acesso e progresso](prova-acesso-progresso/README.md) usa contas fictícias e o catálogo da prévia. Ela é independente do site estático e não deve ser enviada ao cPanel nem usada com alunos reais.
+
+As provas locais anteriores de acesso e progresso estavam no repositório separado `Rota50ia/suzano-bot-2.0`, que não é sincronizado com esta prévia. A prova aqui descrita foi desenvolvida separadamente. Os áudios e as transcrições dos vídeos permanecem apenas no ambiente local de revisão e não integram este repositório.
