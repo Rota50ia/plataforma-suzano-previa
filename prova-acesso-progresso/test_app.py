@@ -28,6 +28,10 @@ class AcessoProgressoTest(unittest.TestCase):
         self.assertEqual(len({item['ordem'] for item in aulas}), 55)
         self.assertEqual(len([item for item in aulas if item.get('player')]), 54)
 
+    def test_produto_iniciante_informado(self):
+        produtos = app.produtos_eduzz()
+        self.assertTrue(any(item['id'] == '50299' and 'INICIANTE' in item['nome'] for item in produtos))
+
     def test_periodo_de_acesso_e_situacao(self):
         self.assertTrue(app.tem_acesso(self.db, 'ana', self.hoje))
         self.assertFalse(app.tem_acesso(self.db, 'caio', self.hoje))
@@ -59,6 +63,51 @@ class AcessoProgressoTest(unittest.TestCase):
                     app.registrar(self.db, aluno, aula, acao, self.hoje)
         self.assertEqual(self.db.execute('SELECT COUNT(*) FROM progresso').fetchone()[0], 0)
         self.assertEqual(self.db.execute('SELECT COUNT(*) FROM praticas').fetchone()[0], 0)
+
+    def test_liberacao_exige_as_tres_conferencias(self):
+        for conferencias in [set(), {'identidade', 'vinculo'}, {'identidade', 'direito'}, {'vinculo', 'direito'}]:
+            with self.subTest(conferencias=conferencias):
+                with self.assertRaises(ValueError):
+                    app.liberar_ficticio(self.db, 'dani', conferencias, self.hoje)
+        self.assertFalse(app.tem_acesso(self.db, 'dani', self.hoje))
+        self.assertEqual(self.db.execute('SELECT COUNT(*) FROM liberacoes_ficticias').fetchone()[0], 0)
+
+    def test_liberacao_tem_prazo_individual_e_nao_renova(self):
+        checks = {'identidade', 'vinculo', 'direito'}
+        inicio, fim = app.liberar_ficticio(self.db, 'dani', checks, self.hoje, 'mesma_pessoa', 'confirmado_ficticio', True)
+        self.assertEqual((inicio, fim), (date(2026, 12, 6), date(2028, 12, 6)))
+        self.assertTrue(app.tem_acesso(self.db, 'dani', inicio))
+        self.assertTrue(app.tem_acesso(self.db, 'dani', date(2028, 12, 5)))
+        self.assertFalse(app.tem_acesso(self.db, 'dani', fim))
+        for aluno in ('dani', 'caio', 'ana', 'inexistente'):
+            with self.subTest(aluno=aluno):
+                with self.assertRaises(ValueError):
+                    app.liberar_ficticio(self.db, aluno, checks, date(2029, 1, 1), 'mesma_pessoa', 'confirmado_ficticio', True)
+        self.assertEqual(self.db.execute('SELECT COUNT(*) FROM liberacoes_ficticias').fetchone()[0], 1)
+
+    def test_comprador_diferente_exige_conferencia_do_vinculo(self):
+        checks = {'identidade', 'vinculo', 'direito'}
+        with self.assertRaises(ValueError):
+            app.liberar_ficticio(self.db, 'gabi', checks, self.hoje)
+        with self.assertRaises(ValueError):
+            app.liberar_ficticio(self.db, 'gabi', checks - {'vinculo'}, self.hoje, 'pessoas_diferentes', 'confirmado_ficticio', True)
+        self.assertFalse(app.tem_acesso(self.db, 'gabi', self.hoje))
+        app.liberar_ficticio(self.db, 'gabi', checks, self.hoje, 'pessoas_diferentes', 'confirmado_ficticio', True)
+        self.assertTrue(app.tem_acesso(self.db, 'gabi', self.hoje))
+        self.assertEqual(self.db.execute("SELECT relacao FROM vinculos_ficticios WHERE aluno='gabi'").fetchone()[0], 'pessoas_diferentes')
+
+    def test_email_e_revisao_humana_necessarios_no_piloto(self):
+        checks = {'identidade', 'vinculo', 'direito'}
+        for email, revisado in [('pendente', True), ('confirmado_ficticio', False), ('revisao_whatsapp', False)]:
+            with self.subTest(email=email, revisado=revisado), self.assertRaises(ValueError):
+                app.liberar_ficticio(self.db, 'gabi', checks, self.hoje, 'mesma_pessoa', email, revisado)
+        self.assertFalse(app.tem_acesso(self.db, 'gabi', self.hoje))
+        app.liberar_ficticio(self.db, 'gabi', checks, self.hoje, 'mesma_pessoa', 'revisao_whatsapp', True)
+        self.assertTrue(app.tem_acesso(self.db, 'gabi', self.hoje))
+        self.assertEqual(self.db.execute("SELECT email, revisao_humana FROM verificacoes_ficticias WHERE aluno='gabi'").fetchone(), ('revisao_whatsapp', 1))
+
+    def test_data_bissexta(self):
+        self.assertEqual(app.data_fim_dois_anos(date(2028, 2, 29)), date(2030, 2, 28))
 
 
 class IntegracaoVisualTest(unittest.TestCase):
@@ -114,6 +163,33 @@ class IntegracaoVisualTest(unittest.TestCase):
         self.assertEqual(resultado['ultima'], 2)
         self.assertEqual(resultado['praticadas'], [2])
         self.assertEqual(json.loads(self.request(endpoint, 'bia')[1])['xp'], 0)
+
+    def test_conferencia_na_interface_liberacao_e_bloqueio_de_repeticao(self):
+        self.assertIn('Dani', self.request('/revisao')[1].decode())
+        dados = {'aluno': 'dani', 'identidade': 'sim', 'vinculo': 'sim', 'acao': 'liberar', 'relacao': 'mesma_pessoa', 'email': 'confirmado_ficticio', 'revisao_humana': 'sim'}
+        self.assertEqual(self.request('/revisao', dados=dados)[0], 400)
+        self.assertEqual(self.request('/api/progresso', 'dani')[0], 403)
+        dados['direito'] = 'sim'
+        self.assertEqual(self.request('/revisao', dados=dados)[0], 303)
+        self.assertEqual(self.request('/api/progresso', 'dani')[0], 200)
+        self.assertEqual(self.request('/revisao', dados=dados)[0], 400)
+        self.assertIn('Liberações simuladas', self.request('/revisao')[1].decode())
+
+    def test_conferencia_parcial_persiste_sem_liberar(self):
+        dados = {'aluno': 'eli', 'identidade': 'sim', 'acao': 'salvar', 'relacao': 'pessoas_diferentes'}
+        self.assertEqual(self.request('/revisao', dados=dados)[0], 303)
+        self.assertEqual(self.request('/api/progresso', 'eli')[0], 403)
+        with app.conectar(self.path) as db:
+            revisao = db.execute("SELECT identidade, vinculo, direito, fonte FROM conferencias_ficticias WHERE aluno='eli'").fetchone()
+        self.assertEqual(revisao, (1, 0, 0, 'Eduzz'))
+        pagina = self.request('/revisao')[1].decode()
+        self.assertIn('name="identidade" value="sim" checked', pagina)
+        self.assertIn('value="pessoas_diferentes" selected', pagina)
+        self.assertIn('Esta prova não consulta a Eduzz', pagina)
+        self.assertIn('50299', pagina)
+        dados.update({'identidade': 'sim', 'vinculo': 'sim', 'direito': 'sim', 'acao': 'liberar', 'email': 'confirmado_ficticio', 'revisao_humana': 'sim'})
+        self.assertEqual(self.request('/revisao', dados=dados)[0], 303)
+        self.assertEqual(self.request('/api/progresso', 'eli')[0], 200)
 
 
 if __name__ == '__main__':

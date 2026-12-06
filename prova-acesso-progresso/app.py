@@ -14,11 +14,16 @@ ROOT = Path(__file__).resolve().parent
 CATALOG_FILE = ROOT.parent / 'site/00-PLANEJAMENTO/catalogo-aulas-previa.js'
 DB_FILE = ROOT / 'dados-ficticios.sqlite3'
 SITE_ROOT = (ROOT.parent / 'site').resolve()
+PRODUTOS_FILE = ROOT / 'produtos-eduzz.json'
 
 
 def catalogo():
     source = CATALOG_FILE.read_text(encoding='utf-8')
     return json.loads(source[source.index('['):source.rindex(']') + 1])
+
+
+def produtos_eduzz():
+    return json.loads(PRODUTOS_FILE.read_text(encoding='utf-8'))['produtos_iniciante']
 
 
 def conectar(path=DB_FILE):
@@ -37,6 +42,22 @@ def conectar(path=DB_FILE):
       aluno TEXT NOT NULL REFERENCES alunos(id), aula INTEGER NOT NULL,
       registrada_em TEXT NOT NULL, PRIMARY KEY (aluno, aula)
     );
+    CREATE TABLE IF NOT EXISTS liberacoes_ficticias (
+      aluno TEXT PRIMARY KEY REFERENCES alunos(id), inicio TEXT NOT NULL,
+      fim TEXT NOT NULL, registrado_em TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS conferencias_ficticias (
+      aluno TEXT PRIMARY KEY REFERENCES alunos(id), identidade INTEGER NOT NULL,
+      vinculo INTEGER NOT NULL, direito INTEGER NOT NULL, fonte TEXT NOT NULL,
+      atualizado_em TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS vinculos_ficticios (
+      aluno TEXT PRIMARY KEY REFERENCES alunos(id), relacao TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS verificacoes_ficticias (
+      aluno TEXT PRIMARY KEY REFERENCES alunos(id), email TEXT NOT NULL,
+      revisao_humana INTEGER NOT NULL
+    );
     ''')
     return db
 
@@ -48,6 +69,8 @@ def preparar(db, hoje=None):
         ('bia', 'Bia — acesso ativo', 'liberado', (hoje - timedelta(days=10)).isoformat(), (hoje + timedelta(days=60)).isoformat()),
         ('caio', 'Caio — acesso vencido', 'liberado', (hoje - timedelta(days=400)).isoformat(), (hoje - timedelta(days=1)).isoformat()),
         ('dani', 'Dani — aguardando conferência', 'pendente', None, None),
+        ('eli', 'Eli — aguardando conferência', 'pendente', None, None),
+        ('gabi', 'Gabi — aguardando conferência', 'pendente', None, None),
     ]
     with db:
         db.executemany('INSERT OR IGNORE INTO alunos VALUES (?, ?, ?, ?, ?)', exemplos)
@@ -57,6 +80,61 @@ def tem_acesso(db, aluno, hoje=None):
     hoje = (hoje or date.today()).isoformat()
     linha = db.execute('SELECT situacao, inicio, fim FROM alunos WHERE id = ?', (aluno,)).fetchone()
     return bool(linha and linha[0] == 'liberado' and linha[1] and linha[2] and linha[1] <= hoje < linha[2])
+
+
+def data_fim_dois_anos(inicio):
+    # Regra provisória para 29/2: o período termina em 28/2 dois anos depois.
+    try:
+        return inicio.replace(year=inicio.year + 2)
+    except ValueError:
+        return inicio.replace(year=inicio.year + 2, day=28)
+
+
+def processar_conferencia(db, aluno, conferencias, acao, hoje=None, relacao='nao_informado', email='pendente', revisao_humana=False):
+    requisitos = {'identidade', 'vinculo', 'direito'}
+    conferencias = set(conferencias)
+    if (not conferencias <= requisitos or acao not in ('salvar', 'liberar')
+            or relacao not in ('nao_informado', 'mesma_pessoa', 'pessoas_diferentes')
+            or email not in ('pendente', 'confirmado_ficticio', 'revisao_whatsapp')
+            or not isinstance(revisao_humana, bool)):
+        raise ValueError('Conferência inválida.')
+    if acao == 'liberar' and conferencias != requisitos:
+        raise ValueError('Confirme identidade, vínculo e direito antes de liberar.')
+    if acao == 'liberar' and relacao == 'nao_informado':
+        raise ValueError('Informe se comprador e aluno são a mesma pessoa.')
+    if acao == 'liberar' and email == 'pendente':
+        raise ValueError('Confirme o e-mail fictício ou encaminhe o caso para revisão pelo WhatsApp.')
+    if acao == 'liberar' and not revisao_humana:
+        raise ValueError('A liberação do piloto exige revisão humana simulada.')
+    inicio = hoje or date.today()
+    fim = data_fim_dois_anos(inicio)
+    try:
+        db.execute('BEGIN IMMEDIATE')
+        linha = db.execute('SELECT situacao, inicio, fim FROM alunos WHERE id = ?', (aluno,)).fetchone()
+        ja_liberado = db.execute('SELECT 1 FROM liberacoes_ficticias WHERE aluno = ?', (aluno,)).fetchone()
+        if not linha or linha != ('pendente', None, None) or ja_liberado:
+            raise ValueError('Esta conta não está disponível para uma primeira liberação.')
+        db.execute('''INSERT INTO conferencias_ficticias VALUES (?, ?, ?, ?, 'Eduzz', strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+            ON CONFLICT(aluno) DO UPDATE SET identidade=excluded.identidade, vinculo=excluded.vinculo,
+            direito=excluded.direito, fonte=excluded.fonte, atualizado_em=excluded.atualizado_em''',
+            (aluno, int('identidade' in conferencias), int('vinculo' in conferencias), int('direito' in conferencias)))
+        db.execute('''INSERT INTO vinculos_ficticios VALUES (?, ?)
+            ON CONFLICT(aluno) DO UPDATE SET relacao=excluded.relacao''', (aluno, relacao))
+        db.execute('''INSERT INTO verificacoes_ficticias VALUES (?, ?, ?)
+            ON CONFLICT(aluno) DO UPDATE SET email=excluded.email, revisao_humana=excluded.revisao_humana''',
+            (aluno, email, int(revisao_humana)))
+        if acao == 'liberar':
+            db.execute("UPDATE alunos SET situacao = 'liberado', inicio = ?, fim = ? WHERE id = ?", (inicio.isoformat(), fim.isoformat(), aluno))
+            db.execute("INSERT INTO liberacoes_ficticias VALUES (?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))", (aluno, inicio.isoformat(), fim.isoformat()))
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return inicio, fim
+
+
+def liberar_ficticio(db, aluno, conferencias, hoje=None, relacao='nao_informado', email='pendente', revisao_humana=False):
+    return processar_conferencia(db, aluno, conferencias, 'liberar', hoje, relacao, email, revisao_humana)
 
 
 def registrar(db, aluno, numero, acao, hoje=None):
@@ -96,11 +174,12 @@ def formulario(aluno, numero, acao, texto):
 
 
 def pagina(db, aluno='', selecionada=None, mensagem=''):
-    alunos = db.execute('SELECT id, nome FROM alunos ORDER BY id').fetchall()
-    opcoes = ''.join(f'<option value="{e(ident)}"{" selected" if ident == aluno else ""}>{e(nome)}</option>' for ident, nome in alunos)
+    alunos = db.execute('SELECT id, nome, situacao FROM alunos ORDER BY id').fetchall()
+    opcoes = ''.join(f'<option value="{e(ident)}"{" selected" if ident == aluno else ""}>{e(nome.split(" — ")[0])} — {"acesso ativo" if tem_acesso(db, ident) else ("aguardando conferência" if situacao == "pendente" else "acesso indisponível")}</option>' for ident, nome, situacao in alunos)
     corpo = f'''<h1>Acesso e progresso</h1><p class="aviso">Demonstração local com pessoas fictícias. Não use com alunos reais.</p>
     <form method="get"><label for="aluno">Escolha uma conta fictícia</label>
     <select id="aluno" name="aluno"><option value="">Selecione</option>{opcoes}</select><button>Entrar na demonstração</button></form>'''
+    corpo += '<p><a href="/revisao">Abrir conferência de acesso fictício →</a></p>'
     if mensagem:
         corpo += f'<p role="alert" class="aviso">{e(mensagem)}</p>'
     if aluno and not tem_acesso(db, aluno):
@@ -130,7 +209,56 @@ def pagina(db, aluno='', selecionada=None, mensagem=''):
     body{{font:16px/1.5 system-ui,sans-serif;background:#f5f4ef;color:#242424;margin:0}}main{{max-width:850px;margin:auto;padding:24px}}h1,h2{{line-height:1.2}}.aviso{{background:#fff0d7;padding:12px;border-radius:8px}}button,select{{font:inherit;padding:8px;border-radius:6px;border:1px solid #777}}button{{cursor:pointer;background:#ff9628;color:#171717}}form{{display:inline-block;margin:4px}}section{{background:white;padding:16px;border-radius:10px;margin:16px 0}}li{{padding:6px 0}}a{{color:#764000}}</style><main>{corpo}</main></html>'''
 
 
+def pagina_revisao(db, mensagem=''):
+    pendentes = db.execute("SELECT id, nome FROM alunos WHERE situacao = 'pendente' AND inicio IS NULL AND fim IS NULL ORDER BY id").fetchall()
+    historico = db.execute('SELECT a.nome, l.inicio, l.fim FROM liberacoes_ficticias l JOIN alunos a ON a.id = l.aluno ORDER BY l.registrado_em DESC').fetchall()
+    corpo = '<h1>Conferência de acesso fictício</h1><p class="aviso">Simulação local: não envie documentos ou dados reais. As confirmações abaixo não verificam identidade nem compra de verdade.</p><p>A Eduzz é a fonte indicada para conferir o direito ao curso. Esta prova não consulta a Eduzz.</p><p><a href="/">← Voltar às contas fictícias</a></p>'
+    corpo += '<h2>Produto de referência informado</h2><ul>' + ''.join(f'<li>{e(item["id"])} — {e(item["nome"])}</li>' for item in produtos_eduzz()) + '</ul><p>Produto único informado para o Iniciante. A correspondência ainda será verificada na Eduzz.</p>'
+    if mensagem:
+        corpo += f'<p role="status" class="aviso">{e(mensagem)}</p>'
+    if not pendentes:
+        corpo += '<p>Não há contas fictícias aguardando a primeira liberação.</p>'
+    for ident, nome in pendentes:
+        revisao = db.execute('SELECT identidade, vinculo, direito FROM conferencias_ficticias WHERE aluno = ?', (ident,)).fetchone() or (0, 0, 0)
+        vinculo = db.execute('SELECT relacao FROM vinculos_ficticios WHERE aluno = ?', (ident,)).fetchone()
+        relacao = vinculo[0] if vinculo else 'nao_informado'
+        verificacao = db.execute('SELECT email, revisao_humana FROM verificacoes_ficticias WHERE aluno = ?', (ident,)).fetchone() or ('pendente', 0)
+        opcoes_email = ''.join(f'<option value="{e(valor)}"{" selected" if valor == verificacao[0] else ""}>{e(rotulo)}</option>' for valor, rotulo in [
+            ('pendente', 'Pendente'), ('confirmado_ficticio', 'E-mail confirmado na simulação'), ('revisao_whatsapp', 'Exceção: analisar pelo WhatsApp')])
+        opcoes_relacao = ''.join(f'<option value="{e(valor)}"{" selected" if valor == relacao else ""}>{e(rotulo)}</option>' for valor, rotulo in [
+            ('nao_informado', 'Ainda não informado'), ('mesma_pessoa', 'O próprio aluno comprou'), ('pessoas_diferentes', 'Outra pessoa comprou')])
+        checked = [' checked' if item else '' for item in revisao]
+        corpo += f'''<section><h2>{e(nome.split(" — ")[0])}</h2><p>Salve a conferência parcial ou conclua os itens para liberar o acesso por dois anos a partir de hoje.</p>
+        <form method="post" action="/revisao"><input type="hidden" name="aluno" value="{e(ident)}">
+        <p><label>Quem comprou? <select name="relacao">{opcoes_relacao}</select></label></p>
+        <p><label><input type="checkbox" name="identidade" value="sim"{checked[0]}> Identidade da pessoa conferida</label></p>
+        <p><label><input type="checkbox" name="vinculo" value="sim"{checked[1]}> Pessoa vinculada ao aluno correto, mesmo se o comprador for outra pessoa</label></p>
+        <p><label><input type="checkbox" name="direito" value="sim"{checked[2]}> Direito ao Iniciante conferido na Eduzz</label></p>
+        <p><label>Confirmação de e-mail (simulada): <select name="email">{opcoes_email}</select></label></p>
+        <p><label><input type="checkbox" name="revisao_humana" value="sim"{" checked" if verificacao[1] else ""}> Revisão humana concluída na simulação</label></p>
+        <p>Nenhum e-mail ou mensagem é enviado por esta tela. No caso de exceção, a revisão humana inclui a conferência pelo WhatsApp.</p>
+        <button type="submit" name="acao" value="salvar">Salvar conferência pendente</button>
+        <button type="submit" name="acao" value="liberar">Liberar acesso fictício</button></form></section>'''
+    corpo += '<h2>Liberações simuladas</h2>'
+    if historico:
+        corpo += '<ul>' + ''.join(f'<li>{e(nome.split(" — ")[0])}: de {e(inicio)} até antes de {e(fim)}</li>' for nome, inicio, fim in historico) + '</ul>'
+    else:
+        corpo += '<p>Nenhuma liberação simulada nesta cópia.</p>'
+    return f'''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conferência fictícia</title><style>
+    body{{font:16px/1.5 system-ui,sans-serif;background:#f5f4ef;color:#242424;margin:0}}main{{max-width:850px;margin:auto;padding:24px}}.aviso{{background:#fff0d7;padding:12px;border-radius:8px}}section{{background:white;padding:16px;border-radius:10px}}button{{font:inherit;padding:10px;border-radius:6px;border:1px solid #777;background:#ff9628;cursor:pointer}}a{{color:#764000}}</style><main>{corpo}</main></html>'''
+
+
 class Handler(BaseHTTPRequestHandler):
+    def mostrar_revisao(self, mensagem='', status=200):
+        with conectar(self.server.db_path) as db:
+            body = pagina_revisao(db, mensagem).encode('utf-8')
+        self.send_response(status)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(body)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(body)
+
     def mostrar(self, aluno='', selecionada=None, mensagem='', status=200):
         with conectar(self.server.db_path) as db:
             body = pagina(db, aluno, selecionada, mensagem).encode('utf-8')
@@ -196,6 +324,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlsplit(self.path)
+        if url.path == '/revisao':
+            resultado = parse_qs(url.query).get('resultado', [''])[0]
+            mensagens = {'ok': 'Liberação fictícia registrada por dois anos.', 'salvo': 'Conferência salva; acesso permanece pendente.'}
+            self.mostrar_revisao(mensagens.get(resultado, ''))
+            return
         if url.path.startswith('/site/'):
             self.arquivo_visual(url.path)
             return
@@ -229,6 +362,20 @@ class Handler(BaseHTTPRequestHandler):
             if tamanho < 1 or tamanho > 4096:
                 raise ValueError('Solicitação inválida.')
             params = parse_qs(self.rfile.read(tamanho).decode('utf-8'))
+            if urlsplit(self.path).path == '/revisao':
+                aluno = params['aluno'][0]
+                conferencias = {chave for chave in ('identidade', 'vinculo', 'direito') if params.get(chave) == ['sim']}
+                acao = params.get('acao', [''])[0]
+                relacao = params.get('relacao', ['nao_informado'])[0]
+                email = params.get('email', ['pendente'])[0]
+                revisao_humana = params.get('revisao_humana') == ['sim']
+                with conectar(self.server.db_path) as db:
+                    processar_conferencia(db, aluno, conferencias, acao, relacao=relacao, email=email, revisao_humana=revisao_humana)
+                self.send_response(303)
+                self.send_header('Location', '/revisao?resultado=' + ('ok' if acao == 'liberar' else 'salvo'))
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+                return
             if urlsplit(self.path).path == '/api/progresso':
                 aluno = self.aluno_atual()
                 acao = params['acao'][0]
@@ -242,9 +389,11 @@ class Handler(BaseHTTPRequestHandler):
             with conectar(self.server.db_path) as db:
                 registrar(db, aluno, numero, acao)
             self.mostrar(aluno, numero, 'Prática registrada.' if acao == 'praticar' else '')
-        except (ValueError, KeyError, UnicodeError):
+        except (ValueError, KeyError, UnicodeError) as erro:
             if urlsplit(self.path).path == '/api/progresso':
                 self.json_resposta(400, {'erro': 'Não foi possível salvar esta ação.'})
+            elif urlsplit(self.path).path == '/revisao':
+                self.mostrar_revisao(str(erro) if isinstance(erro, ValueError) else 'Solicitação inválida.', status=400)
             else:
                 self.mostrar(mensagem='Não foi possível realizar esta ação.', status=400)
 
