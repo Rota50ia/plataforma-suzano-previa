@@ -53,3 +53,27 @@
 .suzanobot-texto-barra{display:inline-flex;align-items:center;gap:5px}
 .assistant-copy{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 @media(max-width:850px){.assistant-shortcut .suzanobot-logo-pb{width:117px;height:19px}}
+
+/* Carinha escolhida por Edilson para as páginas da plataforma. */
+.suzanobot-avatar img[src$="suzanobot-topo.png"],
+.assistant-shortcut summary .bot-head img[src$="suzanobot-topo.png"]{
+  object-fit:contain;
+  transform:none;
+  clip-path:circle(48% at 50% 50%);
+}
+
+/* O nome é texto para continuar visível também na prévia aberta como arquivo local. */
+.suzanobot-logo-pb,
+.assistant-shortcut .suzanobot-logo-pb{
+  display:inline-block;
+  width:auto;
+  height:auto;
+  background:none;
+  -webkit-mask:none;
+  mask:none;
+  color:#ff9628;
+  font:700 16px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:0;
+  white-space:nowrap;
+}
+@media(max-width:850px){.assistant-shortcut .suzanobot-logo-pb{font-size:15px}}

@@ -1,0 +1,51 @@
+/* Apresentação do atalho na tela inicial; não altera o funcionamento do SuzanoBot. */
+.suzanobot-avatar img[src="suzanobot-topo.png"] {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: none;
+  clip-path: circle(48% at 50% 50%);
+}
+
+.assistant-shortcut {
+  width: 256px;
+  border-color: #806b4a;
+  border-radius: 14px;
+  background: #1b1b18;
+}
+
+.assistant-shortcut summary {
+  min-height: 82px;
+  padding: 15px 17px;
+  gap: 14px;
+}
+
+.assistant-shortcut summary .bot-head {
+  width: 48px;
+  height: 48px;
+}
+
+.assistant-shortcut summary .bot-head img[src$="suzanobot-icone-paginas.png"] {
+  transform: none;
+}
+
+.assistant-shortcut .assistant-copy {
+  gap: 6px;
+  color: #f3f0e5;
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.assistant-shortcut .suzanobot-logo-pb {
+  width: auto;
+  height: auto;
+}
+
+@media (max-width: 850px) {
+  .assistant-shortcut { width: min(240px, 100%); }
+  .assistant-shortcut summary { min-height: 76px; padding: 13px 15px; gap: 12px; }
+  .assistant-shortcut summary .bot-head { width: 44px; height: 44px; }
+  .assistant-shortcut .assistant-copy { font-size: 12px; }
+  .assistant-shortcut .suzanobot-logo-pb { width: auto; height: auto; }
+}
