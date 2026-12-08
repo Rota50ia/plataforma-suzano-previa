@@ -1,0 +1,4 @@
+{% extends 'alunos/base.html' %}{% block title %}Caixa fictícia{% endblock %}{% block content %}
+<section><p><a href="{% url 'confirmacao_email' pedido.id %}">← Voltar à confirmação</a></p><h1>Caixa de e-mail fictícia</h1>
+<p>Esta caixa existe apenas na memória deste teste e não envia e-mails. Endereço: {{ endereco }}.</p>
+{% if codigo %}<p>Código fictício: <strong>{{ codigo }}</strong></p>{% else %}<p>Nenhum código disponível. Gere um código na tela anterior.</p>{% endif %}</section>{% endblock %}

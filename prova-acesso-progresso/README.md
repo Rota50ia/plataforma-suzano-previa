@@ -42,6 +42,7 @@ python3 -m unittest -v
 
 ## O que foi implementado
 
+- As regras de vigência e prazo da simulação ficam em `regras_acesso.py`, separadas da interface e do banco para facilitar sua revisão e evolução; elas ainda não constituem autenticação nem autorização de produção.
 - Acesso fictício com período de liberação, incluindo bloqueio antes da data inicial e a partir da data final. As datas iniciais de Ana, Bia e Caio são exemplos. A primeira liberação de uma conta pendente por meio da conferência simulada dura dois anos a partir da aprovação.
 - Consulta do catálogo da prévia, abertura de aulas disponíveis e retomada da última aula aberta por conta.
 - Registro voluntário de prática para itens elegíveis, uma vez por aula e conta, com 20 XP por prática única. Abrir uma aula não registra prática.

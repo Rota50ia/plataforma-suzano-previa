@@ -1,0 +1,4 @@
+{% extends 'alunos/base.html' %}{% block title %}Início{% endblock %}{% block content %}
+<h1>Olá, {{ user.first_name|default:user.username }}!</h1><p>Seu progresso no teste: <strong>{{ xp }} XP</strong></p>
+<section><h2>Continue seus estudos</h2>{% if ultima %}<p><a href="{% url 'previa' '00-PLANEJAMENTO/prototipo-aula-01/index.html' %}?aula={{ ultima.ordem }}">Continuar: {{ ultima.titulo }}</a></p>{% else %}<p>Comece pela primeira aula do curso.</p>{% endif %}<p><a href="{% url 'previa' '00-PLANEJAMENTO/prototipo-inicio/index.html' %}">Abrir a prévia visual com este progresso →</a></p></section>
+<section><h2>Curso Iniciante</h2><ol>{% for item in aulas %}<li>{% if item.player %}<a href="{% url 'previa' '00-PLANEJAMENTO/prototipo-aula-01/index.html' %}?aula={{ item.ordem }}">{{ item.titulo }}</a>{% else %}{{ item.titulo }} — em preparação{% endif %}</li>{% endfor %}</ol></section>{% endblock %}

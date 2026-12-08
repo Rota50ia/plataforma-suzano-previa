@@ -10,3 +10,6 @@
 .htpasswd
 node_modules/
 __pycache__/
+.venv/
+.secrets/
+integracoes/n8n/*.local.json

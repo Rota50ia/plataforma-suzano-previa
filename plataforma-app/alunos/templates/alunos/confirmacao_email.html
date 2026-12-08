@@ -1,0 +1,9 @@
+{% extends 'alunos/base.html' %}{% block title %}E-mail fictício{% endblock %}{% block content %}
+<section><p><a href="{% url 'atualizar_conferencia' pedido.id %}">← Voltar à conferência</a></p><h1>Confirmar e-mail fictício</h1>
+<p>Conta de teste: <strong>{{ endereco }}</strong>. Nenhuma mensagem real será enviada. O código expira em 15 minutos.</p>
+{% if mensagem %}<p role="status">{{ mensagem }}</p>{% endif %}
+{% if confirmado %}<p>A confirmação fictícia foi concluída. Volte ao pedido e selecione “Confirmação simulada”.</p>{% else %}
+<form method="post">{% csrf_token %}<button name="acao" value="emitir">Gerar código fictício</button></form>
+<p><a href="{% url 'caixa_ficticia' pedido.id %}">Abrir caixa de e-mail fictícia →</a></p>
+<form method="post">{% csrf_token %}<p><label for="codigo">Código fictício</label><input id="codigo" name="codigo" inputmode="numeric" maxlength="6" required></p><button name="acao" value="confirmar">Confirmar código</button></form>
+{% endif %}</section>{% endblock %}

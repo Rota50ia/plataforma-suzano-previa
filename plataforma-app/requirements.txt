@@ -1,0 +1,2 @@
+# Django 5.2 LTS: atualizar as correções de segurança antes da implantação.
+Django==5.2.20

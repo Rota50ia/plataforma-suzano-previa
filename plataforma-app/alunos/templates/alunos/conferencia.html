@@ -1,0 +1,3 @@
+{% extends 'alunos/base.html' %}{% block title %}Conferência fictícia{% endblock %}{% block content %}
+<section><h1>Conferência de pedidos fictícios</h1><p>Esta tela é uma simulação local. Nenhuma compra, identidade ou caixa de e-mail é verificada.</p>
+<ul>{% for pedido in pedidos %}<li><a href="{% url 'atualizar_conferencia' pedido.id %}">{{ pedido.aluno.first_name|default:pedido.aluno.username }}</a> — {% if pedido.liberado_em %}liberado na simulação{% else %}aguardando conferência{% endif %}</li>{% empty %}<li>Nenhum pedido fictício.</li>{% endfor %}</ul></section>{% endblock %}

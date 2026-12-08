@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Suzano Express{% endblock %} — teste local</title>
+<style>
+body{margin:0;background:#f4f2ec;color:#222;font:16px/1.55 system-ui,sans-serif}header{background:#1c2620;color:white;padding:18px 24px}header strong{color:#ff9628}main{max-width:900px;margin:auto;padding:24px}.aviso{background:#fff0d7;border-radius:10px;padding:12px}section,.cartao{background:white;border-radius:12px;padding:20px;margin:16px 0}a{color:#705000}button{background:#ff9628;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;font:inherit}input{display:block;box-sizing:border-box;padding:10px;font:inherit;max-width:100%}li{padding:5px}form.sair{display:inline}form.sair button{float:right}h1,h2{line-height:1.2}
+</style></head><body><header><strong>Suzano Express</strong>{% if user.is_authenticated %}<form class="sair" method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sair</button></form>{% endif %}</header>
+<main><p class="aviso">Ambiente local de teste: use somente as contas fictícias.</p>{% if user.is_staff %}<p><a href="{% url 'conferencia' %}">Conferência fictícia</a></p>{% endif %}{% block content %}{% endblock %}</main></body></html>

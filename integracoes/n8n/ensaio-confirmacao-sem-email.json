@@ -1,0 +1,161 @@
+{
+  "name": "ENSAIO - Confirmacao sem envio de email",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "suzano-confirmacao-ensaio-v1",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b508627a-a745-487e-a2c0-3baba46d9345",
+      "name": "Receber teste autenticado",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "da673b66-507e-4b81-808d-ebb7a22e7b90"
+    },
+    {
+      "parameters": {
+        "jsCode": "const DESTINO = 'aluno@example.test';\nconst corpo = $json.body;\nif (!corpo || typeof corpo !== 'object' || Array.isArray(corpo)) throw new Error('Solicitacao invalida');\nif (Object.keys(corpo).sort().join(',') !== 'codigo,destinatario,id') throw new Error('Solicitacao invalida');\nif (typeof corpo.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(corpo.id)) throw new Error('Solicitacao invalida');\nif (typeof corpo.codigo !== 'string' || !/^[0-9]{6}$/.test(corpo.codigo)) throw new Error('Solicitacao invalida');\nif (corpo.destinatario !== DESTINO || DESTINO === 'DESTINATARIO_DE_TESTE_NAO_CONFIGURADO') throw new Error('Destinatario de teste nao configurado');\nreturn [{ json: { id: corpo.id, codigo: corpo.codigo, destinatario: DESTINO } }];"
+      },
+      "id": "b39e157b-b538-4d6a-883e-b70e2efcd989",
+      "name": "Validar pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO suzano_confirmacao_teste.envios (identificador) VALUES ($1::uuid) ON CONFLICT DO NOTHING RETURNING identificador;",
+        "options": {
+          "queryReplacement": "={{ $json.id }}"
+        }
+      },
+      "id": "075cca72-f01a-49d6-b6d6-91a336f4a627",
+      "name": "Reservar identificador",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        440,
+        0
+      ],
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const pedido = $('Validar pedido').first().json;\nconst reserva = $input.first()?.json;\nif (!reserva || reserva.identificador !== pedido.id) {\n  throw new Error('Reserva ausente ou pedido repetido.');\n}\nconst mensagem = [\n  'From: suzanoexpresspandeiro@gmail.com',\n  'To: ' + pedido.destinatario,\n  'Subject: Codigo de teste - Suzano Express',\n  'MIME-Version: 1.0',\n  'Content-Type: text/plain; charset=UTF-8',\n  '',\n  'Este e um teste de confirmacao da plataforma Suzano Express.',\n  'Codigo de teste: ' + pedido.codigo,\n  'O codigo expira em 15 minutos e nao libera acesso sozinho.'\n].join('\\r\\n');\nconst raw = Buffer.from(mensagem, 'utf8').toString('base64').replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\nreturn [{ json: { raw } }];"
+      },
+      "id": "853a5ba5-9193-439d-b9f4-15a90ff375eb",
+      "name": "Preparar mensagem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { envio: 'simulado' } }];"
+      },
+      "id": "72ee9535-8d3f-4f3a-88d6-97b7e0675df1",
+      "name": "Simular envio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { aceito: true, id: $(\"Validar pedido\").first().json.id } }}",
+        "options": {}
+      },
+      "id": "320b1d5b-e58e-4501-8740-13e16d9aa886",
+      "name": "Responder sem codigo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1100,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receber teste autenticado": {
+      "main": [
+        [
+          {
+            "node": "Validar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar pedido": {
+      "main": [
+        [
+          {
+            "node": "Reservar identificador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reservar identificador": {
+      "main": [
+        [
+          {
+            "node": "Preparar mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar mensagem": {
+      "main": [
+        [
+          {
+            "node": "Simular envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simular envio": {
+      "main": [
+        [
+          {
+            "node": "Responder sem codigo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}

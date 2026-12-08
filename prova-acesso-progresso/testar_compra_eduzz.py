@@ -32,7 +32,12 @@ def intervalo_mes(mes):
     return (datetime(ano, numero, 1, tzinfo=timezone.utc), datetime(ano, numero, ultimo, 23, 59, 59, tzinfo=timezone.utc))
 
 
-def consultar(token, email, mes, abrir=None):
+def consultar(token, email, mes, abrir=None, diagnostico=None):
+    def inconclusiva(motivo):
+        if diagnostico is not None:
+            diagnostico.append(motivo)
+        return None
+
     if not token or '\n' in token or '\r' in token:
         raise ValueError('Credencial inválida.')
     if not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email) or len(email) > 254:
@@ -63,39 +68,43 @@ def consultar(token, email, mes, abrir=None):
                 with abrir(req, timeout=20) as resposta:
                     corpo = resposta.read(1048577)
                 if len(corpo) > 1048576:
-                    return None
+                    return inconclusiva('A resposta excedeu o tamanho permitido.')
                 dados = json.loads(corpo)
                 break
             except urllib.error.HTTPError as erro:
                 if erro.code != 400 or indice == len(formatos) - 1:
-                    return None
+                    return inconclusiva(f'A Eduzz recusou a consulta com HTTP {erro.code}.')
                 erro.close()
+            except (urllib.error.URLError, TimeoutError, OSError):
+                return inconclusiva('Falha de conexão ou tempo esgotado ao consultar a Eduzz.')
+            except (ValueError, UnicodeError):
+                return inconclusiva('A resposta da Eduzz não pôde ser interpretada como JSON.')
             except Exception:
-                return None
+                return inconclusiva('Falha inesperada ao consultar a Eduzz; nenhum detalhe sensível foi exibido.')
         if not isinstance(dados, dict) or type(dados.get('totalItems')) is not int or dados['totalItems'] < 0:
-            return None
+            return inconclusiva('A resposta não trouxe o total de vendas no formato esperado.')
         if type(dados.get('pages')) is not int or dados['pages'] < 0 or not isinstance(dados.get('items'), list):
-            return None
+            return inconclusiva('A resposta não trouxe a paginação no formato esperado.')
         if total_esperado is not None and (dados['totalItems'] != total_esperado or dados['pages'] != paginas_esperadas):
-            return None
+            return inconclusiva('O total ou a paginação mudou durante a consulta.')
         total_esperado, paginas_esperadas = dados['totalItems'], dados['pages']
         if paginas_esperadas > 10 or (total_esperado > 0 and not dados['items']):
-            return None
+            return inconclusiva('Há páginas demais ou uma página esperada veio vazia.')
         for venda in dados['items']:
             if not isinstance(venda, dict) or not isinstance(venda.get('product'), dict) or not isinstance(venda.get('buyer'), dict):
-                return None
+                return inconclusiva('Uma venda retornou sem os campos esperados para comprador ou produto.')
             comprador = venda['buyer'].get('email')
             if str(venda['product'].get('id', '')) != produto or not isinstance(comprador, str) or comprador.strip().casefold() != email.strip().casefold():
-                return None
+                return inconclusiva('Uma venda retornada não corresponde ao produto e e-mail consultados.')
             identificador = venda.get('id')
             estado = venda.get('status')
             if not identificador or str(identificador) in vendas_vistas or not isinstance(estado, str):
-                return None
+                return inconclusiva('Uma venda retornou com identificação repetida ou situação inválida.')
             vendas_vistas.add(str(identificador))
             estatisticas[estado if estado in ESTADOS else 'outro'] += 1
         if pagina >= paginas_esperadas:
-            return estatisticas if sum(estatisticas.values()) == total_esperado else None
-    return None
+            return estatisticas if sum(estatisticas.values()) == total_esperado else inconclusiva('O total de vendas não corresponde aos itens recebidos.')
+    return inconclusiva('A consulta excedeu o limite de páginas de teste.')
 
 
 def main():
@@ -103,8 +112,9 @@ def main():
     mes = input('Mês aproximado da compra (AAAA-MM): ').strip()
     email = getpass.getpass('E-mail do comprador (entrada oculta): ').strip()
     token = getpass.getpass('Access token de teste Eduzz (entrada oculta): ').strip()
+    diagnostico = []
     try:
-        resultado = consultar(token, email, mes)
+        resultado = consultar(token, email, mes, diagnostico=diagnostico)
     except ValueError as erro:
         resultado = None
         print(str(erro))
@@ -113,6 +123,8 @@ def main():
         email = None
     if resultado is None:
         print('Consulta inconclusiva. Não foi possível confirmar os resultados; nenhuma decisão foi tomada.')
+        for motivo in diagnostico:
+            print('Diagnóstico:', motivo)
     elif not resultado:
         print('Nenhuma venda encontrada para o e-mail e o mês informados. Isso não exclui vendas em outros períodos.')
     else:

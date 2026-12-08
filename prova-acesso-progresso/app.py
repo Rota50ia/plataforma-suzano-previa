@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 import confirmacao_email_ficticia as confirmacao
 from correio_ficticio import CaixaFicticia
+from regras_acesso import acesso_vigente, data_fim_dois_anos
 
 ROOT = Path(__file__).resolve().parent
 CATALOG_FILE = ROOT.parent / 'site/00-PLANEJAMENTO/catalogo-aulas-previa.js'
@@ -83,17 +84,8 @@ def preparar(db, hoje=None):
 
 
 def tem_acesso(db, aluno, hoje=None):
-    hoje = (hoje or date.today()).isoformat()
     linha = db.execute('SELECT situacao, inicio, fim FROM alunos WHERE id = ?', (aluno,)).fetchone()
-    return bool(linha and linha[0] == 'liberado' and linha[1] and linha[2] and linha[1] <= hoje < linha[2])
-
-
-def data_fim_dois_anos(inicio):
-    # Regra provisória para 29/2: o período termina em 28/2 dois anos depois.
-    try:
-        return inicio.replace(year=inicio.year + 2)
-    except ValueError:
-        return inicio.replace(year=inicio.year + 2, day=28)
+    return bool(linha and acesso_vigente(*linha, hoje=hoje))
 
 
 def processar_conferencia(db, aluno, conferencias, acao, hoje=None, relacao='nao_informado', email='pendente', revisao_humana=False):

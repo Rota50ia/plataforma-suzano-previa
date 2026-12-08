@@ -1,0 +1,2 @@
+# Dependência opcional exclusiva para os ensaios PostgreSQL.
+psycopg[binary]==3.3.10

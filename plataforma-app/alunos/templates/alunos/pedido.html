@@ -1,0 +1,5 @@
+{% extends 'alunos/base.html' %}{% block title %}Revisar pedido fictício{% endblock %}{% block content %}
+<section><p><a href="{% url 'conferencia' %}">← Voltar aos pedidos</a></p><h1>Pedido fictício de {{ pedido.aluno.first_name|default:pedido.aluno.username }}</h1>
+<p>As informações desta tela são simuladas. Produto de referência: 50299 — Curso Iniciante.</p>
+<p><a href="{% url 'confirmacao_email' pedido.id %}">Testar confirmação de e-mail fictício →</a> · Salve a conferência parcial antes de sair desta página.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button name="acao" value="salvar">Salvar conferência</button> <button name="acao" value="liberar">Liberar acesso fictício</button></form></section>{% endblock %}

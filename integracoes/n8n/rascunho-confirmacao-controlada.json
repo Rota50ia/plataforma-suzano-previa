@@ -1,0 +1,168 @@
+{
+  "name": "RASCUNHO - Confirmacao controlada Suzano",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "suzano-confirmacao-teste-v1",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "dc73e2ac-a5c1-484f-9145-a42f3a79b722",
+      "name": "Receber teste autenticado",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "767ff60d-7a17-4b35-8a1d-09c7a69de901"
+    },
+    {
+      "parameters": {
+        "jsCode": "const DESTINO = 'DESTINATARIO_DE_TESTE_NAO_CONFIGURADO';\nconst corpo = $json.body;\nif (!corpo || typeof corpo !== 'object' || Array.isArray(corpo)) throw new Error('Solicitacao invalida');\nif (Object.keys(corpo).sort().join(',') !== 'codigo,destinatario,id') throw new Error('Solicitacao invalida');\nif (typeof corpo.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(corpo.id)) throw new Error('Solicitacao invalida');\nif (typeof corpo.codigo !== 'string' || !/^[0-9]{6}$/.test(corpo.codigo)) throw new Error('Solicitacao invalida');\nif (corpo.destinatario !== DESTINO || DESTINO === 'DESTINATARIO_DE_TESTE_NAO_CONFIGURADO') throw new Error('Destinatario de teste nao configurado');\nreturn [{ json: { id: corpo.id, codigo: corpo.codigo, destinatario: DESTINO } }];"
+      },
+      "id": "8a8d0c0d-868e-41f2-8efa-885d674e5120",
+      "name": "Validar pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO suzano_confirmacao_teste.envios (identificador) VALUES ($1::uuid) ON CONFLICT DO NOTHING RETURNING identificador;",
+        "options": {
+          "queryReplacement": "={{ $json.id }}"
+        }
+      },
+      "id": "40ba94eb-b7e5-4be9-abc7-4c83781629d6",
+      "name": "Reservar identificador",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        440,
+        0
+      ],
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const pedido = $('Validar pedido').first().json;\nconst reserva = $input.first()?.json;\nif (!reserva || reserva.identificador !== pedido.id) {\n  throw new Error('Reserva ausente ou pedido repetido.');\n}\nconst mensagem = [\n  'From: suzanoexpresspandeiro@gmail.com',\n  'To: ' + pedido.destinatario,\n  'Subject: Codigo de teste - Suzano Express',\n  'MIME-Version: 1.0',\n  'Content-Type: text/plain; charset=UTF-8',\n  '',\n  'Este e um teste de confirmacao da plataforma Suzano Express.',\n  'Codigo de teste: ' + pedido.codigo,\n  'O codigo expira em 15 minutos e nao libera acesso sozinho.'\n].join('\\r\\n');\nconst raw = Buffer.from(mensagem, 'utf8').toString('base64').replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\nreturn [{ json: { raw } }];"
+      },
+      "id": "d0b3f196-a1c2-40c2-b035-fdf846293f7c",
+      "name": "Preparar mensagem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ raw: $json.raw }) }}",
+        "options": {}
+      },
+      "id": "9a3478ed-eb60-4f0a-b4d1-eccdbec82a52",
+      "name": "Enviar pelo Gmail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { aceito: true, id: $(\"Validar pedido\").first().json.id } }}",
+        "options": {}
+      },
+      "id": "cff3e348-bf80-4e62-b56c-537138c67de3",
+      "name": "Responder sem codigo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1100,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receber teste autenticado": {
+      "main": [
+        [
+          {
+            "node": "Validar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar pedido": {
+      "main": [
+        [
+          {
+            "node": "Reservar identificador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reservar identificador": {
+      "main": [
+        [
+          {
+            "node": "Preparar mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar mensagem": {
+      "main": [
+        [
+          {
+            "node": "Enviar pelo Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar pelo Gmail": {
+      "main": [
+        [
+          {
+            "node": "Responder sem codigo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}

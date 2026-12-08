@@ -1,6 +1,7 @@
 import io
 import json
 import unittest
+import urllib.error
 from urllib.parse import parse_qs, urlsplit
 
 from testar_compra_eduzz import consultar, intervalo_mes
@@ -47,6 +48,19 @@ class TestarCompraEduzzTest(unittest.TestCase):
                 intervalo_mes(mes)
         with self.assertRaises(ValueError):
             consultar('token', 'email-invalido', '2026-12')
+
+    def test_diagnostico_nao_inclui_segredos_nem_dados_da_venda(self):
+        def falhar(req, timeout):
+            raise urllib.error.HTTPError(req.full_url, 401, 'dado sensível', None, None)
+        diagnostico = []
+        self.assertIsNone(consultar('token-secreto', 'teste@example.test', '2026-12', falhar, diagnostico))
+        self.assertEqual(diagnostico, ['A Eduzz recusou a consulta com HTTP 401.'])
+        self.assertNotIn('token-secreto', str(diagnostico))
+        self.assertNotIn('teste@example.test', str(diagnostico))
+        diagnostico = []
+        self.assertIsNone(consultar('token', 'teste@example.test', '2026-12',
+                                     lambda req, timeout: self.resposta(1, 1, [self.venda(email='diferente@example.test')]), diagnostico))
+        self.assertEqual(diagnostico, ['Uma venda retornada não corresponde ao produto e e-mail consultados.'])
 
 
 if __name__ == '__main__':

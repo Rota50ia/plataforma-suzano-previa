@@ -1,0 +1,236 @@
+{
+  "name": "ENSAIO V2 - Respostas controladas sem email",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "suzano-confirmacao-ensaio-v2",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "544fb2e5-22a1-42ca-b1fb-1b669b5d11aa",
+      "name": "Receber teste autenticado",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "ddcf46d2-88b4-48db-8510-b021cbabae35"
+    },
+    {
+      "parameters": {
+        "jsCode": "const DESTINO = 'aluno@example.test';\nconst corpo = $json.body;\nif (!corpo || typeof corpo !== 'object' || Array.isArray(corpo)) throw new Error('Solicitacao invalida');\nif (Object.keys(corpo).sort().join(',') !== 'codigo,destinatario,id') throw new Error('Solicitacao invalida');\nif (typeof corpo.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(corpo.id)) throw new Error('Solicitacao invalida');\nif (typeof corpo.codigo !== 'string' || !/^[0-9]{6}$/.test(corpo.codigo)) throw new Error('Solicitacao invalida');\nif (corpo.destinatario !== DESTINO || DESTINO === 'DESTINATARIO_DE_TESTE_NAO_CONFIGURADO') throw new Error('Destinatario de teste nao configurado');\nreturn [{ json: { id: corpo.id, codigo: corpo.codigo, destinatario: DESTINO } }];"
+      },
+      "id": "3eef9622-d5db-459f-87c9-b0fdfc0577da",
+      "name": "Validar pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO suzano_confirmacao_teste.envios (identificador) VALUES ($1::uuid) ON CONFLICT DO NOTHING RETURNING identificador;",
+        "options": {
+          "queryReplacement": "={{ $json.id }}"
+        }
+      },
+      "id": "1a336a6c-f996-4a6e-b3a6-1f4f6d1f97c6",
+      "name": "Reservar identificador",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        440,
+        0
+      ],
+      "alwaysOutputData": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const pedido = $('Validar pedido').first().json;\nconst reserva = $input.first()?.json;\nif (!reserva || reserva.identificador !== pedido.id) {\n  throw new Error('Reserva ausente ou pedido repetido.');\n}\nconst mensagem = [\n  'From: suzanoexpresspandeiro@gmail.com',\n  'To: ' + pedido.destinatario,\n  'Subject: Codigo de teste - Suzano Express',\n  'MIME-Version: 1.0',\n  'Content-Type: text/plain; charset=UTF-8',\n  '',\n  'Este e um teste de confirmacao da plataforma Suzano Express.',\n  'Codigo de teste: ' + pedido.codigo,\n  'O codigo expira em 15 minutos e nao libera acesso sozinho.'\n].join('\\r\\n');\nconst raw = Buffer.from(mensagem, 'utf8').toString('base64').replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\nreturn [{ json: { raw } }];"
+      },
+      "id": "b7d110a6-dc87-4770-a75a-a1a4a767c1a8",
+      "name": "Preparar mensagem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { envio: 'simulado' } }];"
+      },
+      "id": "25cafca6-fb6d-4875-abce-9f9894fc3e06",
+      "name": "Simular envio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { aceito: true, id: $(\"Validar pedido\").first().json.id } }}",
+        "options": {}
+      },
+      "id": "71fc5c55-c14f-4247-b993-caa611ec3ea9",
+      "name": "Responder sem codigo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"aceito\": false, \"mensagem\": \"Pedido nao aceito\"}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "13b2cde6-6a5c-4121-a229-b7d3ff927c11",
+      "name": "Responder pedido invalido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        440,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"aceito\": false, \"mensagem\": \"Reserva nao confirmada\"}",
+        "options": {
+          "responseCode": 503
+        }
+      },
+      "id": "b216c374-70b7-40fb-a829-0529db22b737",
+      "name": "Responder falha de reserva",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"aceito\": false, \"mensagem\": \"Reserva nao confirmada\"}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "id": "045dde93-8a5d-42a2-b4b7-a75e53d8e083",
+      "name": "Responder reserva nao confirmada",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        880,
+        200
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receber teste autenticado": {
+      "main": [
+        [
+          {
+            "node": "Validar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar pedido": {
+      "main": [
+        [
+          {
+            "node": "Reservar identificador",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder pedido invalido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reservar identificador": {
+      "main": [
+        [
+          {
+            "node": "Preparar mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder falha de reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar mensagem": {
+      "main": [
+        [
+          {
+            "node": "Simular envio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder reserva nao confirmada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simular envio": {
+      "main": [
+        [
+          {
+            "node": "Responder sem codigo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}
