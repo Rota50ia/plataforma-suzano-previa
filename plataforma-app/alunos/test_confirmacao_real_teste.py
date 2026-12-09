@@ -62,6 +62,21 @@ class ConfirmacaoControladaTest(TestCase):
             servico.emitir(self.config, b'curta', self.transporte)
         self.assertFalse(self.enviados)
 
+    def test_envio_incerto_bloqueia_nova_emissao_sem_novo_transporte(self):
+        chamadas = []
+
+        def falhar(*args):
+            chamadas.append(1)
+            raise EnvioNaoConfirmado('falha controlada')
+
+        with self.assertRaises(EnvioNaoConfirmado):
+            servico.emitir(self.config, self.chave, falhar)
+        with self.assertRaisesMessage(ValueError, 'envio de teste incerto'):
+            servico.emitir(self.config, self.chave, self.transporte)
+        self.assertEqual(len(chamadas), 1)
+        self.assertFalse(self.enviados)
+        self.assertEqual(ConfirmacaoRealTeste.objects.count(), 1)
+
     def test_limite_de_emissoes_nao_chama_transporte_novamente(self):
         for _ in range(servico.MAX_EMISSOES_HORA):
             servico.emitir(self.config, self.chave, self.transporte)

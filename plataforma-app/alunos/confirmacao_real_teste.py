@@ -50,6 +50,8 @@ def emitir(config, chave, transporte=enviar):
             raise ValueError('Limite de emissões de teste atingido.')
         if anteriores.filter(estado='enviando').exists():
             raise ValueError('Já existe um envio de teste em andamento; verifique antes de continuar.')
+        if anteriores.filter(estado='incerto').exists():
+            raise ValueError('Existe um envio de teste incerto; verifique antes de continuar.')
         anteriores.filter(estado='aceito').update(estado='cancelado')
         identificador, codigo = uuid4(), f'{secrets.randbelow(1000000):06d}'
         registro = ConfirmacaoRealTeste.objects.create(identificador=identificador,

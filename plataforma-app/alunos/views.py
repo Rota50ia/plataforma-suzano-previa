@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST, require_http_methods
+from django.views.decorators.cache import never_cache
 
 from . import catalogo, email_ficticio
 from .forms import ConferenciaFicticiaForm
@@ -31,6 +32,7 @@ def aula_disponivel(numero):
 
 
 @login_required
+@never_cache
 def inicio(request):
     if request.user.is_staff:
         return redirect('conferencia')
@@ -45,6 +47,7 @@ def inicio(request):
 
 
 @login_required
+@never_cache
 def aula(request, numero):
     conferir_acesso(request.user)
     item = aula_disponivel(numero)
@@ -131,6 +134,7 @@ def exigir_equipe(user):
 
 
 @login_required
+@never_cache
 def conferencia(request):
     exigir_equipe(request.user)
     pedidos = PedidoFicticio.objects.select_related('aluno').order_by('aluno__username')
@@ -139,6 +143,7 @@ def conferencia(request):
 
 @login_required
 @require_http_methods(['GET', 'POST'])
+@never_cache
 def atualizar_conferencia(request, pedido_id):
     exigir_equipe(request.user)
     with transaction.atomic():

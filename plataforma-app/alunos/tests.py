@@ -1,4 +1,6 @@
 from datetime import timedelta
+from html.parser import HTMLParser
+from pathlib import Path
 
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
@@ -29,6 +31,52 @@ class JornadaLocalTest(TestCase):
         self.assertContains(self.client.get(reverse('inicio')), '/previa/00-PLANEJAMENTO/prototipo-aula-01/index.html?aula=1')
         self.assertEqual(self.client.get(reverse('aula', args=[indisponivel])).status_code, 404)
         self.assertFalse(Progresso.objects.exists())
+
+    def test_paginas_de_aluno_nao_ficam_no_cache_do_navegador(self):
+        self.client.force_login(self.ana)
+        for nome, args in (('inicio', []), ('aula', [1])):
+            with self.subTest(pagina=nome):
+                resposta = self.client.get(reverse(nome, args=args))
+                self.assertEqual(resposta.status_code, 200)
+                self.assertIn('no-store', resposta['Cache-Control'])
+                self.assertIn('private', resposta['Cache-Control'])
+
+    def test_titulos_da_lista_visual_conferem_com_o_catalogo(self):
+        class Titulos(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.profundidade = 0
+                self.nota = 0
+                self.partes = []
+                self.titulos = []
+
+            def handle_starttag(self, tag, attrs):
+                if not self.profundidade:
+                    if 'lesson-title' in dict(attrs).get('class', '').split():
+                        self.profundidade = 1
+                        self.partes = []
+                else:
+                    self.profundidade += 1
+                    if tag == 'small':
+                        self.nota += 1
+
+            def handle_endtag(self, tag):
+                if not self.profundidade:
+                    return
+                if tag == 'small' and self.nota:
+                    self.nota -= 1
+                self.profundidade -= 1
+                if not self.profundidade:
+                    self.titulos.append(''.join(self.partes).strip())
+
+            def handle_data(self, texto):
+                if self.profundidade and not self.nota:
+                    self.partes.append(texto)
+
+        caminho = Path(__file__).resolve().parents[2] / 'site/00-PLANEJAMENTO/prototipo-curso/index.html'
+        lista = Titulos()
+        lista.feed(caminho.read_text(encoding='utf-8'))
+        self.assertEqual(lista.titulos, [item['titulo'] for item in catalogo.aulas()])
 
     def test_login_e_acesso_vencido(self):
         self.assertEqual(self.client.get(reverse('inicio')).status_code, 302)
@@ -89,6 +137,15 @@ class ConferenciaFicticiaTest(TestCase):
         self.pedido = PedidoFicticio.objects.create(aluno=self.dani)
         self.url = reverse('atualizar_conferencia', args=[self.pedido.pk])
         email_ficticio._caixa.clear()
+
+    def test_paginas_de_conferencia_nao_ficam_no_cache_do_navegador(self):
+        self.client.force_login(self.equipe)
+        for url in (reverse('conferencia'), self.url):
+            with self.subTest(url=url):
+                resposta = self.client.get(url)
+                self.assertEqual(resposta.status_code, 200)
+                self.assertIn('no-store', resposta['Cache-Control'])
+                self.assertIn('private', resposta['Cache-Control'])
 
     def test_so_equipe_acessa_e_aluno_pendente_nao_entra(self):
         self.client.force_login(self.dani)

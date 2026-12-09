@@ -45,3 +45,10 @@ class RascunhoBloqueadoTest(TestCase):
              mock.patch('builtins.print'):
             self.assertEqual(teste.main('v2'), 0)
             self.assertTrue(envio.call_args.args[0].url.endswith('/webhook-test/suzano-confirmacao-controlada-v2'))
+
+    def test_v3_tem_caminho_de_teste_fixo(self):
+        with mock.patch.object(teste, 'carregar_chave', return_value='x' * 48), \
+             mock.patch.object(teste, 'enviar', side_effect=EnvioNaoConfirmado('HTTP 400')) as envio, \
+             mock.patch('builtins.print'):
+            self.assertEqual(teste.main('v3'), 0)
+            self.assertTrue(envio.call_args.args[0].url.endswith('/webhook-test/suzano-confirmacao-controlada-v3'))

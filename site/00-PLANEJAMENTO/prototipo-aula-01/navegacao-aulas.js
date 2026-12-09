@@ -73,7 +73,6 @@
     mensagem.textContent = 'A apostila está em preparação e ainda não está disponível nesta prévia.';
     areaVideo.append(mensagem);
   }
-  if (numero !== 1) selecionar('.quiet-link')?.remove();
   if (!aula.praticavel) {
     selecionar('#apoio')?.remove();
     selecionar('.side-nav a[href="#apoio"]')?.remove();

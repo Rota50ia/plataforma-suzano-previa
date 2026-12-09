@@ -19,3 +19,9 @@ Exemplo: `prototipo-aula-01/index.html?aula=2` abre o segundo item. Sem o parâm
 - As referências de vídeo, títulos e descrições continuam sujeitos à revisão audiovisual e pedagógica. Ter um link ou player na prévia não comprova reprodução no domínio definitivo, correspondência do conteúdo ou direitos.
 - Prática e XP são demonstrações e não ficam salvos. Nos bônus não há marcação de prática nessa prévia. Contas, autorização e progresso reais ainda não foram implementados aqui.
 - Na conferência local, foram verificados os 55 links, títulos, referências de player, menus por módulo, limites de navegação e um endereço inválido. Também foram testadas a navegação e a prática simulada em uma janela de 390 px. Os vídeos foram bloqueados nesse teste de navegação; ele não comprova reprodução ou qualidade audiovisual.
+
+## Aplicação local com conta fictícia
+
+Quando a prévia é aberta pela aplicação Django local, a tela de curso mostra a contagem de aulas abertas e praticadas da conta e o botão de retomada aponta para a última aula aberta. A barra percentual e a seleção ilustrativa de aula são ocultadas nesse contexto, pois não representam o progresso salvo. A prévia estática continua sem persistência.
+
+Se falhar o registro de abertura de uma aula na aplicação local, a tela oferece **Tentar novamente**. A prática permanece bloqueada até a abertura ser registrada. Esses comportamentos foram verificados por simulações locais; não comprovam o funcionamento em navegador, produção ou dispositivos reais. A reprodução dos vídeos continua sujeita às permissões do Vimeo.

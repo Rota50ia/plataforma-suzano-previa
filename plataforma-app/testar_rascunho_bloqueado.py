@@ -14,7 +14,8 @@ from alunos.transporte_email_teste import ConfiguracaoInvalida, ConfiguracaoTest
 
 HOST = 'edilson-dark-n8n.7lvlou.easypanel.host'
 URLS = {'v1': 'https://' + HOST + '/webhook-test/suzano-confirmacao-teste-v1',
-        'v2': 'https://' + HOST + '/webhook-test/suzano-confirmacao-controlada-v2'}
+        'v2': 'https://' + HOST + '/webhook-test/suzano-confirmacao-controlada-v2',
+        'v3': 'https://' + HOST + '/webhook-test/suzano-confirmacao-controlada-v3'}
 PASTA = Path(__file__).resolve().parent / '.secrets'
 ARQUIVO = PASTA / 'webhook-teste'
 
@@ -54,5 +55,5 @@ def main(versao='v1'):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Testa autenticação com rascunho bloqueado e dados fictícios.')
-    parser.add_argument('--versao', choices=('v1', 'v2'), default='v1')
+    parser.add_argument('--versao', choices=tuple(URLS), default='v1')
     raise SystemExit(main(parser.parse_args().versao))

@@ -48,6 +48,27 @@
   if (curso) {
     const nota = document.querySelector('.note');
     if (nota) nota.textContent = 'Demonstração local: as aulas abertas e as práticas ficam salvas para a conta fictícia selecionada.';
+    const percurso = document.querySelector('.course-progress');
+    if (percurso) percurso.hidden = true;
+    const legenda = document.querySelector('.lesson-legend');
+    if (legenda) legenda.hidden = true;
+    document.querySelectorAll('.modules .lesson.current').forEach(item => {
+      item.classList.remove('current');
+      const descricao = item.querySelector('small');
+      if (descricao && descricao.textContent.includes('exemplo')) descricao.remove();
+    });
+    request().then(dados => {
+      if (!percurso) return;
+      const contagem = percurso.querySelector('.progress-caption span:last-child');
+      const barra = percurso.querySelector('.progress-track');
+      const detalhe = percurso.querySelector('.progress-info small');
+      const continuar = percurso.querySelector('.progress-button');
+      if (contagem) contagem.textContent = `${dados.praticadas.length} aula(s) praticada(s)`;
+      if (barra) barra.remove();
+      if (detalhe) detalhe.textContent = `${dados.abertas.length} aula(s) aberta(s) nesta conta.`;
+      if (continuar) continuar.href = `../prototipo-aula-01/index.html?aula=${dados.ultima_aula ? dados.ultima_aula.ordem : 1}`;
+      percurso.hidden = false;
+    }).catch(() => { aviso.append(' Não foi possível carregar o progresso. Volte e escolha a conta novamente.'); });
   }
 
   if (aulaPagina) {
@@ -72,6 +93,12 @@
     botao.textContent = 'Pratiquei';
     botao.disabled = true;
     if (item.praticavel) card.append(botao);
+    const tentarNovamente = document.createElement('button');
+    tentarNovamente.type = 'button';
+    tentarNovamente.className = 'pratica-action';
+    tentarNovamente.textContent = 'Tentar novamente';
+    tentarNovamente.hidden = true;
+    card.append(tentarNovamente);
     const atualizar = dados => {
       const praticada = dados.praticadas.includes(numero);
       status.textContent = praticada ? `Prática registrada · ${dados.xp} XP no total.` : 'Aula aberta. Sua primeira prática vale 20 XP.';
@@ -79,7 +106,22 @@
       botao.disabled = praticada;
       botao.textContent = praticada ? 'Prática já registrada' : 'Pratiquei';
     };
-    request('abrir', numero).then(atualizar).catch(() => { status.textContent = 'Não foi possível salvar a abertura. Volte e escolha a conta novamente.'; });
+    const salvarAbertura = async () => {
+      tentarNovamente.hidden = true;
+      tentarNovamente.disabled = true;
+      botao.disabled = true;
+      status.textContent = 'Salvando abertura da aula…';
+      try {
+        atualizar(await request('abrir', numero));
+      } catch (_) {
+        status.textContent = 'Não foi possível salvar a abertura da aula. Tente novamente.';
+        tentarNovamente.hidden = false;
+      } finally {
+        tentarNovamente.disabled = false;
+      }
+    };
+    tentarNovamente.addEventListener('click', salvarAbertura);
+    salvarAbertura();
     botao.addEventListener('click', async () => {
       botao.disabled = true;
       try { atualizar(await request('praticar', numero)); }

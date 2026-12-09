@@ -34,3 +34,64 @@ Foi criado o protótipo `integracoes/n8n/limite-receptor-ensaio.sql`, aplicado s
 Para o ensaio n8n, foi instalada no mesmo banco dedicado uma estrutura separada, `suzano_receptor_ensaio`, com role própria `suzano_receptor_n8n_teste`. Uma verificação autenticada confirmou que essa role pode executar a função e não tem acesso direto às tabelas. O fluxo `ensaio-limite-sem-email.json` foi importado e testado sequencialmente: aceitou três identificadores novos, respondeu 409 a uma repetição e retornou 429 ao quarto identificador novo. O fluxo não tem Gmail. Concorrência do fluxo completo e falhas adicionais ainda precisam ser testadas. A função e seus privilégios não foram aplicados ao banco do n8n ou a qualquer ambiente real.
 
 O limite por reservas não substitui proteção contra volume de requisições inválidas, autenticação, restrição de destinatário, revisão de logs ou política de retenção. Não alterar a tabela ou as credenciais do fluxo existente até preparar e validar um desenho específico para ele.
+
+## Proposta de procedimento para envio não confirmado
+
+Revisão de 9/12/2026, preparada durante os ensaios com dados fictícios. É uma proposta operacional; os mecanismos de resolução ainda não estão implementados e o fluxo real continua bloqueado.
+
+1. **Interromper novas tentativas.** Se houver erro do transporte, falha do Gmail, resposta inesperada ou timeout, tratar o resultado como incerto. Não reenviar o mesmo código nem gerar outro automaticamente; não liberar acesso pelo resultado incerto.
+2. **Separar os fatos.** Consultar apenas os estados e identificadores de teste necessários, sem registrar códigos, credenciais ou conteúdo de mensagens. Uma falha na reserva pode impedir o caminho para o Gmail; uma falha após a reserva não comprova se houve entrega. Uma resposta de sucesso do fluxo não confirma leitura ou entrega na caixa.
+3. **Preservar o bloqueio.** A lógica local marca `incerto` nas falhas capturadas e bloqueia outra emissão enquanto houver `incerto` ou `enviando`. Uma interrupção do processo pode deixar `enviando`. O código atual não disponibiliza procedimento de resolução; não alterar registros manualmente para contornar o bloqueio.
+4. **Verificação humana.** Para um futuro teste autorizado apenas no endereço próprio de Edilson, verificar com ele se houve recebimento, sem compartilhar o código no chat. O recebimento não prova por si só que o desafio permanece válido. Mesmo sem mensagem visível, não presumir que não houve entrega nem forçar novo envio.
+5. **Projetar a recuperação antes de usar.** Definir quem pode decidir, quais evidências mínimas registrar, como invalidar com segurança o desafio e como autorizar uma nova tentativa controlada após a resolução; implementar e testar a operação com dados fictícios em ambientes isolados. Confirmar que qualquer desafio expirado ou não aceito permanece sem liberar acesso.
+
+### O que a revisão do código encontrou
+
+- A reserva ocorre antes do nó Gmail. O rascunho encaminha a saída de erro do Gmail para uma resposta HTTP 503 de envio não confirmado; isso não distingue falha anterior à entrega de resposta perdida após o envio.
+- A chamada local de transporte usa timeout de 15 segundos. Se a resposta não for confirmada nesse prazo, o trabalho remoto pode não ter terminado. Não confundir timeout com certeza de que não houve envio.
+- A lógica local guarda apenas um resumo do código e o prazo de 15 minutos. A confirmação exige estado `aceito`, código correto, prazo válido e tentativas abaixo do limite. A confirmação isolada não libera acesso.
+- O código atual trata como `incerto` até algumas falhas de configuração que ocorrem antes da chamada de rede. Essa postura conservadora pode bloquear o ensaio sem que uma mensagem tenha sido enviada. Refinar a distinção somente com provas e testes, mantendo a regra conservadora quando a fase do erro for desconhecida.
+- A topologia local e a captura do n8n mostram caminhos de falha, mas não demonstram os resultados de uma indisponibilidade real de Gmail ou de rede. Configurações `Do not save` não comprovam ausência de dados em logs do proxy ou em outras camadas.
+
+### Cenários que faltam validar em ambiente fictício
+
+- Interrupção antes da reserva, depois da reserva e depois da tentativa de envio.
+- Timeout da aplicação enquanto o receptor continua executando; resposta de sucesso perdida ou tardia.
+- Reinício durante `enviando` e recuperação de estado `incerto` sem reenvio automático.
+- Ação humana autorizada de resolução e emissão posterior, incluindo concorrência, auditoria mínima e bloqueio de desafios anteriores.
+- Privacidade nos componentes envolvidos e verificação das permissões do processo de recuperação.
+
+## Revisão da criação e validação do código
+
+No módulo local `alunos/confirmacao_real_teste.py`, o código de teste tem seis dígitos e validade de 15 minutos. O banco guarda um resumo com chave, e não o código em texto. A confirmação exige estado `aceito`, código correto, prazo válido e menos de cinco tentativas; após a confirmação, o mesmo desafio não pode ser usado novamente. O limite de três emissões por hora é global ao ensaio e provisório.
+
+A revisão identificou limites que precisam ser resolvidos antes de conectar esse mecanismo à plataforma:
+
+- O registro `ConfirmacaoRealTeste` é isolado e **não está vinculado a aluno, pedido, endereço ou sessão**. Não usá-lo como prova de identidade, matrícula ou autorização de acesso.
+- A tela atual usa apenas `email_ficticio`; o código de envio controlado não está ligado a ela. A confirmação isolada não cria acesso de aluno.
+- A validade começa quando o registro é criado, antes de o transporte terminar. Envio lento pode deixar menos tempo útil para o destinatário; o sistema deve recusar o código após o prazo, mesmo que o e-mail chegue depois.
+- Reemissão controlada cancela desafios anteriores que estejam `aceito`; a resolução de `incerto` ou `enviando` ainda não existe. Não alterar dados diretamente para permitir uma nova emissão.
+- Os limites atuais e a linha única de controle foram definidos para um ensaio isolado. Antes de uso por alunos, definir limites por contexto adequado, proteção das rotas, vínculo com pedido e conta, privacidade, operações de suporte e recuperação de falhas; validar em ambiente de teste.
+
+Os testes locais existentes cobrem validade, uso único, limite de tentativas e emissão com transporte simulado. Não demonstram entrega de e-mail, identidade ou autorização de matrícula.
+
+## Proposta de vínculo da confirmação ao pedido
+
+Objetivo: permitir que a confirmação de uma caixa seja atribuída ao pedido correto, mantendo separadas a validação do e-mail e a decisão humana de liberar o curso. Esta proposta ainda não altera modelos, banco ou interface.
+
+1. Criar um desafio associado a um pedido específico e à finalidade de confirmar um endereço específico. Registrar qual endereço foi escolhido para a conferência por meio protegido e uma versão ou referência estável desse endereço; se o endereço do pedido for alterado, invalidar desafios ainda pendentes para o endereço anterior.
+2. Criar e consultar o desafio apenas a partir de um pedido autorizado para o usuário ou para a equipe, conforme a etapa da jornada. A confirmação deve conferir o vínculo com o pedido e a finalidade em servidor, além do identificador, código, prazo e estado. Não aceitar um identificador válido para outro pedido ou outra sessão por simples troca de parâmetro.
+3. Aplicar a transição de estado de uso único dentro de uma transação, de modo que uma concorrência não confirme o mesmo desafio duas vezes. Estabelecer limites por desafio e por contexto relevante, com limites adicionais no receptor; os valores definitivos dependem da política para alunos.
+4. Registrar a confirmação da caixa separadamente das conferências de identidade, vínculo e direito ao curso. Se comprador e aluno forem pessoas diferentes, a confirmação do e-mail não prova que o comprador autorizou o aluno. No primeiro grupo, todos os pedidos continuam sujeitos à revisão humana.
+5. Em caso de falha ou resposta incerta, manter o pedido sem conclusão automática, bloquear reemissão enquanto o estado não for resolvido e aplicar o procedimento de análise de envio não confirmado. O acesso anterior no Nutror permanece preservado.
+
+### Verificações necessárias para a implementação
+
+- Código válido do pedido A não confirma o pedido B; outro usuário ou sessão sem autorização não consegue iniciar, consultar ou confirmar o desafio.
+- Alteração do endereço invalida o desafio anterior; reemissão e confirmação simultâneas não deixam dois códigos utilizáveis.
+- Código expirado, já utilizado, cancelado ou acima do limite de tentativas é recusado sem liberar acesso.
+- A mensagem de erro não revela código, credencial, endereço completo desnecessário ou existência de conta a quem não deve saber.
+- Confirmação de e-mail não altera diretamente direito ao curso nem cria acesso; a liberação exige as conferências humanas e segue as demais regras acordadas.
+- Testar o vínculo e as disputas no PostgreSQL de teste isolado, além dos testes locais, sem modificar a base real ou enviar e-mail.
+
+Antes da implementação, confirmar o desenho exato de autenticação e autorização por etapa, a proteção e retenção dos dados de endereço, o tratamento de comprador diferente do aluno e o procedimento autorizado de resolução de envio incerto. Não adaptar `PedidoFicticio` para produção apenas por existir uma simulação.

@@ -80,6 +80,96 @@ class RascunhoN8nTest(unittest.TestCase):
         self.assertEqual(parametros['options']['responseCode'], 503)
         self.assertEqual(json.loads(parametros['responseBody']), {'aceito': False, 'mensagem': 'Envio nao confirmado'})
 
+    def test_rascunho_v3_bloqueia_destino_e_exige_reserva_aceita(self):
+        fluxo = json.loads((ROOT / 'rascunho-confirmacao-controlada-v3.json').read_text(encoding='utf-8'))
+        nos = {no['name']: no for no in fluxo['nodes']}
+        self.assertFalse(fluxo['active'])
+        self.assertTrue(all('credentials' not in no for no in fluxo['nodes']))
+        self.assertIn("const DESTINO = 'DESTINATARIO_DE_TESTE_NAO_CONFIGURADO'", nos['Validar pedido']['parameters']['jsCode'])
+        self.assertEqual(nos['Receber teste autenticado']['parameters']['authentication'], 'headerAuth')
+        self.assertEqual(nos['Receber teste autenticado']['parameters']['path'], 'suzano-confirmacao-controlada-v3')
+        self.assertIn('suzano_receptor_ensaio.reservar($1::uuid)', nos['Reservar identificador']['parameters']['query'])
+        for nome, resultado, sim, nao in (
+            ('Reserva aceita?', 'aceito', 'Preparar mensagem', 'Limite atingido?'),
+            ('Limite atingido?', 'limite', 'Responder limite', 'Pedido repetido?'),
+            ('Pedido repetido?', 'duplicado', 'Responder duplicado', 'Responder falha de reserva'),
+        ):
+            self.assertEqual(nos[nome]['parameters']['conditions']['conditions'][0]['rightValue'], resultado)
+            self.assertEqual(fluxo['connections'][nome]['main'][0][0]['node'], sim)
+            self.assertEqual(fluxo['connections'][nome]['main'][1][0]['node'], nao)
+        for nome, status in (('Responder limite', 429), ('Responder duplicado', 409), ('Responder falha de reserva', 503), ('Responder envio incerto', 503)):
+            self.assertEqual(nos[nome]['parameters']['options']['responseCode'], status)
+            self.assertNotIn(nome, fluxo['connections'])
+        self.assertEqual(fluxo['connections']['Enviar pelo Gmail']['main'][1][0]['node'], 'Responder envio incerto')
+
+    def test_v3_respostas_de_erro_nao_devolvem_dados_do_pedido(self):
+        # As respostas de erro devem ser mensagens fixas, sem refletir dados do pedido.
+        for arquivo in ('rascunho-confirmacao-controlada-v3.json', 'ensaio-confirmacao-v3-sem-email.json'):
+            fluxo = json.loads((ROOT / arquivo).read_text(encoding='utf-8'))
+            for no in fluxo['nodes']:
+                if no['type'] != 'n8n-nodes-base.respondToWebhook' or no['name'] == 'Responder sem codigo':
+                    continue
+                with self.subTest(arquivo=arquivo, no=no['name']):
+                    parametros = no['parameters']
+                    self.assertIn(parametros['options']['responseCode'], (400, 409, 429, 503))
+                    corpo = json.loads(parametros['responseBody'])
+                    self.assertEqual(set(corpo), {'aceito', 'mensagem'})
+                    self.assertIs(corpo['aceito'], False)
+                    self.assertIn(corpo['mensagem'], ('Pedido nao aceito', 'Reserva nao confirmada',
+                                                       'Envio nao confirmado', 'Limite de teste atingido'))
+
+    @unittest.skipUnless(JSC.exists(), 'JavaScriptCore indisponível neste computador')
+    def test_v3_sucesso_devolve_apenas_identificador_e_confirmacao(self):
+        for arquivo in ('rascunho-confirmacao-controlada-v3.json', 'ensaio-confirmacao-v3-sem-email.json'):
+            fluxo = json.loads((ROOT / arquivo).read_text(encoding='utf-8'))
+            corpo = next(no for no in fluxo['nodes'] if no['name'] == 'Responder sem codigo')['parameters']['responseBody']
+            self.assertTrue(corpo.startswith('={{') and corpo.endswith('}}'))
+            expressao = corpo[3:-2].strip()
+            teste = '''
+            const pedido = {id:'01234567-89ab-4def-8123-456789abcdef',codigo:'123456',destinatario:'aluno@example.test'};
+            function buscar() { return {first: () => ({json: pedido})}; }
+            const resultado = new Function('$', 'return (' + SOURCE + ');')(buscar);
+            if (JSON.stringify(Object.keys(resultado).sort()) !== JSON.stringify(['aceito','id'])) throw new Error('A resposta expôs campos inesperados');
+            if (resultado.aceito !== true || resultado.id !== pedido.id) throw new Error('Confirmação incorreta');
+            ''' .replace('SOURCE', json.dumps(expressao))
+            resultado = subprocess.run([str(JSC), '-e', teste], capture_output=True, text=True, timeout=10)
+            self.assertEqual(resultado.returncode, 0, resultado.stdout + resultado.stderr)
+
+    @unittest.skipUnless(JSC.exists(), 'JavaScriptCore indisponível neste computador')
+    def test_rascunho_v3_nao_prepara_mensagem_sem_reserva_aceita(self):
+        fluxo = json.loads((ROOT / 'rascunho-confirmacao-controlada-v3.json').read_text(encoding='utf-8'))
+        codigo = next(no for no in fluxo['nodes'] if no['name'] == 'Preparar mensagem')['parameters']['jsCode']
+        teste = '''
+        const src = SOURCE;
+        const pedido = { id: '01234567-89ab-4def-8123-456789abcdef', codigo: '123456', destinatario: 'aluno@example.test' };
+        function buscar() { return {first: () => ({json: pedido})}; }
+        const buffer = {from: () => ({toString: () => 'YWJj'})};
+        function executar(item) { return new Function('$', '$input', 'Buffer', src)(buscar, {first: () => ({json: item})}, buffer); }
+        for (const item of [{identificador: pedido.id, resultado: 'limite'}, {identificador: pedido.id, resultado: 'duplicado'}, {identificador: 'outro', resultado: 'aceito'}, {}]) {
+          let bloqueado = false; try { executar(item); } catch(e) { bloqueado = true; }
+          if (!bloqueado) throw new Error('Reserva inválida deveria bloquear');
+        }
+        if (!executar({identificador: pedido.id, resultado: 'aceito'})[0].json.raw) throw new Error('Reserva válida recusada');
+        '''.replace('SOURCE', json.dumps(codigo))
+        resultado = subprocess.run([str(JSC), '-e', teste], capture_output=True, text=True, timeout=10)
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+
+    def test_ensaio_v3_usa_a_mesma_logica_sem_chamada_de_envio(self):
+        ensaio = json.loads((ROOT / 'ensaio-confirmacao-v3-sem-email.json').read_text(encoding='utf-8'))
+        real = json.loads((ROOT / 'rascunho-confirmacao-controlada-v3.json').read_text(encoding='utf-8'))
+        nos = {no['name']: no for no in ensaio['nodes']}
+        reais = {no['name']: no for no in real['nodes']}
+        self.assertFalse(ensaio['active'])
+        self.assertTrue(all('credentials' not in no for no in ensaio['nodes']))
+        self.assertFalse(any(no['type'] in ('n8n-nodes-base.httpRequest', 'n8n-nodes-base.gmail') for no in ensaio['nodes']))
+        self.assertNotIn('Responder envio incerto', nos)
+        self.assertEqual(nos['Receber teste autenticado']['parameters']['path'], 'suzano-confirmacao-ensaio-v3')
+        self.assertIn("const DESTINO = 'aluno@example.test'", nos['Validar pedido']['parameters']['jsCode'])
+        for nome in ('Reservar identificador', 'Reserva aceita?', 'Limite atingido?', 'Pedido repetido?', 'Preparar mensagem'):
+            self.assertEqual(nos[nome]['parameters'], reais[nome]['parameters'])
+        self.assertEqual(ensaio['connections']['Preparar mensagem']['main'][0][0]['node'], 'Simular envio')
+        self.assertEqual(ensaio['connections']['Simular envio']['main'][0][0]['node'], 'Responder sem codigo')
+
     def test_falha_de_envio_e_simulada_sem_contato_externo(self):
         fluxo = json.loads((ROOT / 'ensaio-falha-envio-sem-email.json').read_text(encoding='utf-8'))
         nos = {no['name']: no for no in fluxo['nodes']}
