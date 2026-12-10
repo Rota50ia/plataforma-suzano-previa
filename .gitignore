@@ -12,4 +12,5 @@ node_modules/
 __pycache__/
 .venv/
 .secrets/
+.suzanobot/
 integracoes/n8n/*.local.json
