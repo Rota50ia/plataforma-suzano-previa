@@ -1,6 +1,7 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
@@ -21,6 +22,13 @@ class JornadaLocalTest(TestCase):
         for user in (self.ana, self.bia):
             Acesso.objects.create(aluno=user, inicio=hoje, fim_exclusivo=hoje+timedelta(days=30))
         Acesso.objects.create(aluno=self.vencido, inicio=hoje-timedelta(days=30), fim_exclusivo=hoje)
+
+    def test_validade_inclui_inicio_e_exclui_data_final(self):
+        acesso = Acesso(aluno=self.ana, inicio=date(2026, 1, 10), fim_exclusivo=date(2028, 1, 10))
+        self.assertFalse(acesso.vigente(date(2026, 1, 9)))
+        self.assertTrue(acesso.vigente(date(2026, 1, 10)))
+        self.assertTrue(acesso.vigente(date(2028, 1, 9)))
+        self.assertFalse(acesso.vigente(date(2028, 1, 10)))
 
     def test_catalogo_e_conteudo_em_preparacao(self):
         itens = catalogo.aulas()
@@ -178,6 +186,18 @@ class ConferenciaFicticiaTest(TestCase):
         self.assertEqual(acesso.fim_exclusivo, fim)
         self.client.force_login(self.dani)
         self.assertEqual(self.client.get(reverse('inicio')).status_code, 200)
+
+    def test_liberacao_em_29_fevereiro_usa_regra_provisoria(self):
+        self.client.force_login(self.equipe)
+        completo = {'acao': 'liberar', 'relacao': 'mesma_pessoa', 'identidade': 'on',
+                    'vinculo': 'on', 'direito': 'on', 'email': 'revisao_whatsapp', 'revisao_humana': 'on'}
+        with patch('alunos.views.timezone.localdate', return_value=date(2024, 2, 29)):
+            self.assertEqual(self.client.post(self.url, completo).status_code, 302)
+        acesso = Acesso.objects.get(aluno=self.dani)
+        self.assertEqual(acesso.inicio, date(2024, 2, 29))
+        self.assertEqual(acesso.fim_exclusivo, date(2026, 2, 28))
+        self.assertTrue(acesso.vigente(date(2026, 2, 27)))
+        self.assertFalse(acesso.vigente(date(2026, 2, 28)))
 
     def test_nao_substitui_acesso_existente(self):
         hoje = timezone.localdate()

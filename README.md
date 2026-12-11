@@ -2,7 +2,7 @@
 
 > **Plano mestre atualizado em 08/12/2026:** consulte o [plano de abertura e acompanhamento](https://github.com/Rota50ia/suzano-bot-2.0/blob/main/DOCUMENTACAO/PLANO-OPERACIONAL-2027/PLANO-MESTRE-OPERACIONAL-2027.md) no repositório privado SuzanoBot. A aplicação local e os ensaios descritos abaixo ainda não constituem operação para alunos reais.
 
-> **Próxima sessão:** comece pelo [handoff mais recente sobre limite do receptor](HANDOFF-LIMITE-RECEPTOR-2026-12-08.md), complementado pelo [registro anterior de 8/12](HANDOFF-RETOMADA-2026-12-08.md), pelo [registro de 7/12](HANDOFF-PROXIMA-SESSAO-2026-12-07.md), pelo [handoff geral](HANDOFF-GERAL-RETOMADA-2026-12-06.md) e pelo [handoff técnico de acesso e progresso](HANDOFF-PROXIMA-SESSAO-2026-12-06.md). O [handoff de 28/11](HANDOFF-PROXIMA-SESSAO-2026-11-28.md) e os [resultados da triagem automática](DOCUMENTACAO/REVISAO-AUTOMATICA-2026-11-28/ACOMPANHAMENTO.md) preservam o histórico. A triagem não equivale à aprovação integral do conteúdo, do áudio ou dos direitos.
+> **Próxima sessão:** comece pelo [handoff de acesso e confirmação de 11/12](HANDOFF-ACESSO-CONFIRMACAO-2026-12-11.md). O [registro do limite do receptor](HANDOFF-LIMITE-RECEPTOR-2026-12-08.md), os handoffs anteriores e os [resultados da triagem automática](DOCUMENTACAO/REVISAO-AUTOMATICA-2026-11-28/ACOMPANHAMENTO.md) preservam o histórico. A triagem não equivale à aprovação integral do conteúdo, do áudio ou dos direitos.
 
 Prévia estática para revisão da interface da plataforma. O conteúdo está em `site/`.
 

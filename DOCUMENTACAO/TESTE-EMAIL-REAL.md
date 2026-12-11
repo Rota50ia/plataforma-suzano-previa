@@ -1,5 +1,7 @@
 # Confirmação de e-mail real — preparação do teste controlado
 
+> **Atualização de 11/12:** o teste isolado de código na própria caixa foi realizado: Edilson confirmou o recebimento e o cliente confirmou o código, sem liberar aluno. O destinatário foi restaurado para bloqueado segundo seu relato. Consulte o [handoff atualizado](../HANDOFF-ACESSO-CONFIRMACAO-2026-12-11.md) antes de prosseguir; o texto abaixo registra a preparação e o estado em 7/12, não as pendências atuais.
+
 Registro: 7 de dezembro de 2026, horário de São Paulo.
 
 ## O que já foi confirmado

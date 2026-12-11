@@ -37,7 +37,21 @@ O limite por reservas não substitui proteção contra volume de requisições i
 
 ## Proposta de procedimento para envio não confirmado
 
-Revisão de 9/12/2026, preparada durante os ensaios com dados fictícios. É uma proposta operacional; os mecanismos de resolução ainda não estão implementados e o fluxo real continua bloqueado.
+**Ensaio controlado de 11/12:** Edilson relatou que o cliente de tentativa única informou confirmação do código, sem liberação de aluno, e confirmou que recebeu o e-mail na própria caixa. O teste usou rascunho e esquema separados. Edilson informou que restaurou e salvou o destinatário bloqueado depois do ensaio. Não demonstra prontidão para alunos ou tratamento completo de falhas e privacidade. Preservar o bloqueio local de tentativa.
+
+Foi preparado também `plataforma-app/ensaio_email_proprio.py` para um futuro teste único e controlado na caixa própria, ainda não executado. A reserva local precede o envio e permanece após erro ou encerramento do processo; testes simulados incluem interrupção, concorrência, banco privado e resposta incerta. A chave do desafio existe só durante o processo, e nenhuma retomada ou desbloqueio foi implementado. Essa barreira não impede pedidos feitos de outras máquinas e não verifica o encerramento do processamento remoto. O teste real ainda depende de preparar e revisar o receptor e as condições registradas no handoff.
+
+**Protótipo local de 11/12:** foi acrescentada uma operação isolada para cancelar um desafio expirado em `enviando` ou `incerto`, apenas após indicação explícita de que o processamento remoto foi conferido como encerrado e com um responsável ativo da equipe. A operação registra responsável e estado anterior, não envia mensagem e mantém o limite de emissões. Se a auditoria falha, o cancelamento é revertido; uma resposta tardia simulada não reativa o código. A afirmação de encerramento é informada pelo operador e não é uma verificação técnica automática. O protótipo não possui interface nem vínculo a pedido, autenticação da operação, procedimento comprovado para identificar o encerramento remoto ou teste PostgreSQL; não está autorizado para operação real. A migration `0006` foi aplicada somente aos bancos temporários de teste.
+
+Revisão de 9/12/2026, preparada durante os ensaios com dados fictícios. É uma proposta operacional; os mecanismos de resolução para operação real ainda não estão implementados e o fluxo real continua bloqueado.
+
+Em 11/12, dois testes locais adicionais ligaram a lógica de emissão ao transporte simulado. Quando o receptor fictício recebe o pedido e a resposta expira, a emissão fica `incerto`, o código não confirma e uma nova emissão é bloqueada sem outra chamada. Uma interrupção simulada durante o transporte mantém o estado `enviando` e também bloqueia nova emissão. Os dois testes passaram com banco SQLite temporário, sem rede e sem e-mail. Não simulam reinício real, confirmam entrega ou implementam recuperação; ambas as situações continuam exigindo procedimento seguro de resolução.
+
+Em seguida, dois testes adicionais usaram subprocessos e um arquivo SQLite temporário. No primeiro, o processo encerrou abruptamente durante o transporte fictício; no segundo, terminou depois de registrar o estado `incerto`. Em ambos, um processo novo observou o estado persistido, recusou o código fictício correto e bloqueou uma nova emissão antes de chamar o transporte. Os testes passaram sem rede ou e-mail; não verificam PostgreSQL, queda da máquina, resultado de entrega ou recuperação operacional.
+
+Outro teste local simulou um receptor que continua processando depois que a aplicação recebe timeout. Mesmo após o trabalho fictício terminar, o estado permaneceu `incerto` e outra emissão foi bloqueada, sem nova chamada. A simulação usa threads no processo de teste e não substitui teste de rede, n8n ou Gmail real.
+
+Verificações locais adicionais exercitaram resposta inválida, identificador diferente, recusa, resposta excessiva e HTTP 503. Em todos os casos, o estado ficou `incerto`, o código não confirmou, uma segunda emissão foi bloqueada e a mensagem observada não exibiu o código, o destinatário, a credencial ou o detalhe privado fictício. Os casos usam transporte simulado; não examinam logs de servidores ou o n8n importado.
 
 1. **Interromper novas tentativas.** Se houver erro do transporte, falha do Gmail, resposta inesperada ou timeout, tratar o resultado como incerto. Não reenviar o mesmo código nem gerar outro automaticamente; não liberar acesso pelo resultado incerto.
 2. **Separar os fatos.** Consultar apenas os estados e identificadores de teste necessários, sem registrar códigos, credenciais ou conteúdo de mensagens. Uma falha na reserva pode impedir o caminho para o Gmail; uma falha após a reserva não comprova se houve entrega. Uma resposta de sucesso do fluxo não confirma leitura ou entrega na caixa.
@@ -56,8 +70,8 @@ Revisão de 9/12/2026, preparada durante os ensaios com dados fictícios. É uma
 ### Cenários que faltam validar em ambiente fictício
 
 - Interrupção antes da reserva, depois da reserva e depois da tentativa de envio.
-- Timeout da aplicação enquanto o receptor continua executando; resposta de sucesso perdida ou tardia.
-- Reinício durante `enviando` e recuperação de estado `incerto` sem reenvio automático.
+- Timeout da aplicação enquanto o receptor continua executando; resposta de sucesso perdida ou tardia: há simulação local com bloqueio confirmado, mas falta validar o comportamento na rede e nos serviços reais.
+- Reinício durante `enviando` e recuperação de estado `incerto` sem reenvio automático: o bloqueio após reinício foi verificado localmente com SQLite; ainda faltam PostgreSQL, falhas reais e resolução controlada.
 - Ação humana autorizada de resolução e emissão posterior, incluindo concorrência, auditoria mínima e bloqueio de desafios anteriores.
 - Privacidade nos componentes envolvidos e verificação das permissões do processo de recuperação.
 
@@ -77,7 +91,11 @@ Os testes locais existentes cobrem validade, uso único, limite de tentativas e 
 
 ## Proposta de vínculo da confirmação ao pedido
 
-Objetivo: permitir que a confirmação de uma caixa seja atribuída ao pedido correto, mantendo separadas a validação do e-mail e a decisão humana de liberar o curso. Esta proposta ainda não altera modelos, banco ou interface.
+**Protótipo local em 11/12:** `alunos/vinculo_confirmacao_teste.py` e migration `0007` vinculam um desafio de ensaio a um `PedidoFicticio` antes do transporte e verificam a conta ou equipe de teste, finalidade e resumo protegido do endereço fictício. As chamadas de teste não enviam mensagens. Os testes verificaram código de outro pedido, usuário não autorizado, expiração, uso único, falha de transporte e que reemissão de um pedido não cancela o código de outro. Confirmar não altera a conferência ou o acesso; a revisão humana continua separada. A migration foi aplicada só em bancos temporários de teste.
+
+O protótipo não está ligado a uma interface, sessão autenticada ou transporte n8n da plataforma, e não serve para dados reais. O endereço ainda deriva de nomes fixos de demonstração. Se o endereço diferente for observado durante uma tentativa, o desafio é cancelado; não há mecanismo que registre toda mudança de endereço, de modo que uma mudança e reversão entre tentativas não está coberta. Antes de uso real, implementar alteração controlada e invalidação atômica, retenção e proteção do endereço, autenticação e autorização do ator pela sessão e testes em PostgreSQL. Os limites globais e o bloqueio global por envio incerto também são provisórios e não são isolamento operacional por aluno. Não usar `PedidoFicticio` como modelo de produção.
+
+Objetivo: permitir que a confirmação de uma caixa seja atribuída ao pedido correto, mantendo separadas a validação do e-mail e a decisão humana de liberar o curso. As regras abaixo continuam sendo uma proposta para a operação real.
 
 1. Criar um desafio associado a um pedido específico e à finalidade de confirmar um endereço específico. Registrar qual endereço foi escolhido para a conferência por meio protegido e uma versão ou referência estável desse endereço; se o endereço do pedido for alterado, invalidar desafios ainda pendentes para o endereço anterior.
 2. Criar e consultar o desafio apenas a partir de um pedido autorizado para o usuário ou para a equipe, conforme a etapa da jornada. A confirmação deve conferir o vínculo com o pedido e a finalidade em servidor, além do identificador, código, prazo e estado. Não aceitar um identificador válido para outro pedido ou outra sessão por simples troca de parâmetro.

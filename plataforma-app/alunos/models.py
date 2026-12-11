@@ -66,3 +66,19 @@ class ControleConfirmacaoTeste(models.Model):
     """Linha única usada para serializar emissões do ensaio controlado."""
     id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
     versao = models.PositiveBigIntegerField(default=0)
+
+
+class ResolucaoConfirmacaoTeste(models.Model):
+    """Auditoria mínima da resolução do ensaio; não representa operação real."""
+    confirmacao = models.OneToOneField(ConfirmacaoRealTeste, on_delete=models.PROTECT)
+    responsavel = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    estado_anterior = models.CharField(max_length=16)
+    criado_em = models.DateTimeField(default=timezone.now)
+
+
+class VinculoConfirmacaoPedidoTeste(models.Model):
+    """Vínculo de ensaio apenas para pedidos e endereços fictícios."""
+    confirmacao = models.OneToOneField(ConfirmacaoRealTeste, on_delete=models.PROTECT)
+    pedido = models.ForeignKey(PedidoFicticio, on_delete=models.PROTECT, related_name='confirmacoes_teste')
+    finalidade = models.CharField(max_length=32, default='confirmar_email')
+    resumo_destino = models.CharField(max_length=64)

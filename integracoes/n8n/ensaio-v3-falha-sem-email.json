@@ -1,0 +1,448 @@
+{
+  "name": "ENSAIO V3 - Falha simulada com limite sem email",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "suzano-confirmacao-ensaio-v3-falha",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b714915d-e8a1-4152-a3c9-cb4cf2debc9e",
+      "name": "Receber teste autenticado",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "c23bad8c-a20f-4ee2-ac5d-b4b6b94d758d"
+    },
+    {
+      "parameters": {
+        "jsCode": "const DESTINO = 'aluno@example.test';\nconst corpo = $json.body;\nif (!corpo || typeof corpo !== 'object' || Array.isArray(corpo)) throw new Error('Solicitacao invalida');\nif (Object.keys(corpo).sort().join(',') !== 'codigo,destinatario,id') throw new Error('Solicitacao invalida');\nif (typeof corpo.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(corpo.id)) throw new Error('Solicitacao invalida');\nif (typeof corpo.codigo !== 'string' || !/^[0-9]{6}$/.test(corpo.codigo)) throw new Error('Solicitacao invalida');\nif (corpo.destinatario !== DESTINO || DESTINO === 'DESTINATARIO_DE_TESTE_NAO_CONFIGURADO') throw new Error('Destinatario de teste nao configurado');\nreturn [{ json: { id: corpo.id, codigo: corpo.codigo, destinatario: DESTINO } }];"
+      },
+      "id": "7b804830-d1e8-4a8e-bfb8-bd24a23b09a0",
+      "name": "Validar pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT suzano_receptor_ensaio.reservar($1::uuid) AS resultado, $1::uuid AS identificador;",
+        "options": {
+          "queryReplacement": "={{ $json.id }}"
+        }
+      },
+      "id": "e17b20de-f60a-4b6f-a9a8-f5ca7744ddad",
+      "name": "Reservar identificador",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        440,
+        0
+      ],
+      "alwaysOutputData": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const pedido = $('Validar pedido').first().json;\nconst reserva = $input.first()?.json;\nif (!reserva || reserva.resultado !== 'aceito' || reserva.identificador !== pedido.id) {\n  throw new Error('Reserva ausente ou pedido repetido.');\n}\nconst mensagem = [\n  'From: suzanoexpresspandeiro@gmail.com',\n  'To: ' + pedido.destinatario,\n  'Subject: Codigo de teste - Suzano Express',\n  'MIME-Version: 1.0',\n  'Content-Type: text/plain; charset=UTF-8',\n  '',\n  'Este e um teste de confirmacao da plataforma Suzano Express.',\n  'Codigo de teste: ' + pedido.codigo,\n  'O codigo expira em 15 minutos e nao libera acesso sozinho.'\n].join('\\r\\n');\nconst raw = Buffer.from(mensagem, 'utf8').toString('base64').replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\nreturn [{ json: { raw } }];"
+      },
+      "id": "b46f78be-dcfd-4dff-bfd9-3db6a621cbd7",
+      "name": "Preparar mensagem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "throw new Error('Falha de envio simulada.');"
+      },
+      "id": "ace4c791-f8ad-47f1-8af4-7a602ab0a6b5",
+      "name": "Simular envio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { aceito: true, id: $(\"Validar pedido\").first().json.id } }}",
+        "options": {}
+      },
+      "id": "4c2a7aec-6e2c-416d-9852-41fbcbd80719",
+      "name": "Responder sem codigo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"aceito\": false, \"mensagem\": \"Pedido nao aceito\"}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "fc435673-ca04-4860-9618-8db6755e2cd1",
+      "name": "Responder pedido invalido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        440,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"aceito\": false, \"mensagem\": \"Reserva nao confirmada\"}",
+        "options": {
+          "responseCode": 503
+        }
+      },
+      "id": "edfe8fd6-7947-4254-b7df-2583150ea74a",
+      "name": "Responder falha de reserva",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"aceito\": false, \"mensagem\": \"Reserva nao confirmada\"}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "id": "22476170-3695-46b6-8c6a-5398abc4f107",
+      "name": "Responder reserva nao confirmada",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        880,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8d3ecbcf-e1e5-436f-800c-61ec61a49387",
+              "leftValue": "={{ $json.resultado }}",
+              "rightValue": "aceito",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "03a1604d-4c85-4f55-8573-cfa346dcce60",
+      "name": "Reserva aceita?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        550,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ef3277a3-74fb-4dfc-9885-a345b205f300",
+              "leftValue": "={{ $json.resultado }}",
+              "rightValue": "limite",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d1ee0d6a-cfb2-4d7f-972d-9cb200753fa8",
+      "name": "Limite atingido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        740,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5fe59c80-134e-4756-958d-c853a695bf25",
+              "leftValue": "={{ $json.resultado }}",
+              "rightValue": "duplicado",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7d3d1233-8b62-48fa-add4-1f6ec50d5496",
+      "name": "Pedido repetido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        930,
+        370
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"aceito\": false, \"mensagem\": \"Limite de teste atingido\"}",
+        "options": {
+          "responseCode": 429
+        }
+      },
+      "id": "485deb3c-fccf-4c7a-b573-1615875d752e",
+      "name": "Responder limite",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        950,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"aceito\": false, \"mensagem\": \"Reserva nao confirmada\"}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "id": "5f354ad7-ce78-4cfd-a56c-e2bbeae2fda3",
+      "name": "Responder duplicado",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1120,
+        350
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"aceito\": false, \"mensagem\": \"Envio nao confirmado\"}",
+        "options": {
+          "responseCode": 503
+        }
+      },
+      "id": "cdbd2db2-ab07-45d2-891c-204221640841",
+      "name": "Responder envio incerto",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1100,
+        300
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receber teste autenticado": {
+      "main": [
+        [
+          {
+            "node": "Validar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar pedido": {
+      "main": [
+        [
+          {
+            "node": "Reservar identificador",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder pedido invalido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reservar identificador": {
+      "main": [
+        [
+          {
+            "node": "Reserva aceita?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder falha de reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar mensagem": {
+      "main": [
+        [
+          {
+            "node": "Simular envio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder reserva nao confirmada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reserva aceita?": {
+      "main": [
+        [
+          {
+            "node": "Preparar mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Limite atingido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limite atingido?": {
+      "main": [
+        [
+          {
+            "node": "Responder limite",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedido repetido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido repetido?": {
+      "main": [
+        [
+          {
+            "node": "Responder duplicado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder falha de reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simular envio": {
+      "main": [
+        [
+          {
+            "node": "Responder sem codigo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder envio incerto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}

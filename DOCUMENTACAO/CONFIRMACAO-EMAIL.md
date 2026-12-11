@@ -1,5 +1,7 @@
 # Preparação da confirmação por e-mail
 
+> **Atualização de 11/12:** em ensaio separado, Edilson confirmou o recebimento do e-mail na própria caixa e a confirmação do código, sem liberar alunos. Ele informou ter restaurado o destinatário bloqueado no fluxo. Há também um protótipo local de vínculo a pedido fictício; ele não está conectado à interface ou à operação real. Consulte o [handoff atualizado](../HANDOFF-ACESSO-CONFIRMACAO-2026-12-11.md). As decisões e testes mais antigos abaixo são históricos quando divergem desse registro.
+
 ## Decisão de produto
 
 Confirmar o acesso ao e-mail usado na compra. Usar apoio humano pelo WhatsApp quando necessário e manter revisão humana de todos os pedidos do primeiro grupo. Quando comprador e aluno forem pessoas diferentes, a confirmação da caixa do comprador não comprova, por si só, o vínculo com o aluno.

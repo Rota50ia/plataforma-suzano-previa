@@ -1,10 +1,13 @@
 import io
 import json
+import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 from urllib.parse import urlencode
 
 import app
@@ -123,7 +126,7 @@ class IntegracaoVisualTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.path = Path(self.tmp.name) / 'teste.sqlite3'
-        with app.conectar(self.path) as db:
+        with closing(app.conectar(self.path)) as db, db:
             app.preparar(db)
             for aluno in ('dani', 'eli', 'gabi'):
                 confirmar_email_ficticio(db, aluno)
@@ -151,6 +154,25 @@ class IntegracaoVisualTest(unittest.TestCase):
             handler.rfile = io.BytesIO(body)
             handler.do_POST()
         return handler.status, handler.wfile.getvalue()
+
+    def test_requisicoes_fecham_conexoes_ao_concluir(self):
+        conexoes = []
+        conectar_original = app.conectar
+
+        def observar(*args, **kwargs):
+            db = conectar_original(*args, **kwargs)
+            conexoes.append(db)
+            return db
+
+        with patch.object(app, 'conectar', side_effect=observar):
+            self.assertEqual(self.request('/revisao')[0], 200)
+            self.assertEqual(self.request('/api/progresso', 'ana')[0], 200)
+            self.assertEqual(self.request('/api/progresso', 'ana', {'acao': 'abrir', 'aula': 1})[0], 200)
+            self.assertEqual(self.request('/api/progresso', 'ana', {'acao': 'invalida', 'aula': 1})[0], 400)
+        self.assertTrue(conexoes)
+        for db in conexoes:
+            with self.assertRaises(sqlite3.ProgrammingError):
+                db.execute('SELECT 1')
 
     def test_interface_requer_acesso_e_contem_integracao(self):
         pagina = '/site/00-PLANEJAMENTO/prototipo-inicio/index.html'
@@ -191,7 +213,7 @@ class IntegracaoVisualTest(unittest.TestCase):
         dados = {'aluno': 'eli', 'identidade': 'sim', 'acao': 'salvar', 'relacao': 'pessoas_diferentes'}
         self.assertEqual(self.request('/revisao', dados=dados)[0], 303)
         self.assertEqual(self.request('/api/progresso', 'eli')[0], 403)
-        with app.conectar(self.path) as db:
+        with closing(app.conectar(self.path)) as db, db:
             revisao = db.execute("SELECT identidade, vinculo, direito, fonte FROM conferencias_ficticias WHERE aluno='eli'").fetchone()
         self.assertEqual(revisao, (1, 0, 0, 'Eduzz'))
         pagina = self.request('/revisao')[1].decode()
@@ -204,7 +226,7 @@ class IntegracaoVisualTest(unittest.TestCase):
         self.assertEqual(self.request('/api/progresso', 'eli')[0], 200)
 
     def test_fluxo_visual_exige_codigo_ficticio_antes_de_marcar_confirmado(self):
-        with app.conectar(self.path) as db:
+        with closing(app.conectar(self.path)) as db, db:
             db.execute("INSERT INTO alunos VALUES ('fabi', 'Fabi — aguardando conferência', 'pendente', NULL, NULL)")
         dados = {'aluno': 'fabi', 'identidade': 'sim', 'vinculo': 'sim', 'direito': 'sim',
                  'acao': 'liberar', 'relacao': 'mesma_pessoa', 'email': 'confirmado_ficticio', 'revisao_humana': 'sim'}

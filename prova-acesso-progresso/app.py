@@ -5,6 +5,7 @@ import html
 import json
 import mimetypes
 import sqlite3
+from contextlib import closing
 from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.cookies import SimpleCookie
@@ -279,7 +280,7 @@ def pagina_confirmacao(db, aluno, mensagem=''):
 class Handler(BaseHTTPRequestHandler):
     def mostrar_confirmacao(self, aluno, mensagem='', status=200):
         try:
-            with conectar(self.server.db_path) as db:
+            with closing(conectar(self.server.db_path)) as db, db:
                 body = pagina_confirmacao(db, aluno, mensagem).encode('utf-8')
         except ValueError:
             self.mostrar_revisao('Conta fictícia indisponível para confirmação.', status=400)
@@ -294,7 +295,7 @@ class Handler(BaseHTTPRequestHandler):
     def mostrar_caixa_ficticia(self, aluno):
         try:
             endereco = confirmacao.email_da_conta(aluno)
-            with conectar(self.server.db_path) as db:
+            with closing(conectar(self.server.db_path)) as db, db:
                 linha = db.execute("SELECT 1 FROM alunos WHERE id = ? AND situacao = 'pendente'", (aluno,)).fetchone()
             if not linha:
                 raise ValueError('Conta indisponível.')
@@ -312,7 +313,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def mostrar_revisao(self, mensagem='', status=200):
-        with conectar(self.server.db_path) as db:
+        with closing(conectar(self.server.db_path)) as db, db:
             body = pagina_revisao(db, mensagem).encode('utf-8')
         self.send_response(status)
         self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -322,7 +323,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def mostrar(self, aluno='', selecionada=None, mensagem='', status=200):
-        with conectar(self.server.db_path) as db:
+        with closing(conectar(self.server.db_path)) as db, db:
             body = pagina(db, aluno, selecionada, mensagem).encode('utf-8')
         self.send_response(status)
         self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -364,7 +365,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def arquivo_visual(self, path):
         aluno = self.aluno_atual()
-        with conectar(self.server.db_path) as db:
+        with closing(conectar(self.server.db_path)) as db, db:
             if not tem_acesso(db, aluno):
                 self.mostrar(aluno, mensagem='Escolha uma conta fictícia com acesso ativo.', status=403)
                 return
@@ -411,7 +412,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if url.path == '/api/progresso':
             aluno = self.aluno_atual()
-            with conectar(self.server.db_path) as db:
+            with closing(conectar(self.server.db_path)) as db, db:
                 if not tem_acesso(db, aluno):
                     self.json_resposta(403, {'erro': 'Acesso indisponível.'})
                 else:
@@ -433,7 +434,7 @@ class Handler(BaseHTTPRequestHandler):
             if urlsplit(self.path).path == '/confirmacao':
                 aluno, acao = params['aluno'][0], params['acao'][0]
                 endereco = confirmacao.email_da_conta(aluno)
-                with conectar(self.server.db_path) as db:
+                with closing(conectar(self.server.db_path)) as db, db:
                     if acao == 'emitir':
                         confirmacao.emitir_e_entregar(db, self.server.caixa_ficticia, aluno)
                         self.mostrar_confirmacao(aluno, mensagem='Código entregue à caixa de e-mail fictícia.')
@@ -458,7 +459,7 @@ class Handler(BaseHTTPRequestHandler):
                 relacao = params.get('relacao', ['nao_informado'])[0]
                 email = params.get('email', ['pendente'])[0]
                 revisao_humana = params.get('revisao_humana') == ['sim']
-                with conectar(self.server.db_path) as db:
+                with closing(conectar(self.server.db_path)) as db, db:
                     processar_conferencia(db, aluno, conferencias, acao, relacao=relacao, email=email, revisao_humana=revisao_humana)
                 self.send_response(303)
                 self.send_header('Location', '/revisao?resultado=' + ('ok' if acao == 'liberar' else 'salvo'))
@@ -469,13 +470,13 @@ class Handler(BaseHTTPRequestHandler):
                 aluno = self.aluno_atual()
                 acao = params['acao'][0]
                 numero = int(params['aula'][0])
-                with conectar(self.server.db_path) as db:
+                with closing(conectar(self.server.db_path)) as db, db:
                     registrar(db, aluno, numero, acao)
                     self.json_resposta(200, self.progresso_json(db, aluno))
                 return
             aluno, acao = params['aluno'][0], params['acao'][0]
             numero = int(params['aula'][0])
-            with conectar(self.server.db_path) as db:
+            with closing(conectar(self.server.db_path)) as db, db:
                 registrar(db, aluno, numero, acao)
             self.mostrar(aluno, numero, 'Prática registrada.' if acao == 'praticar' else '')
         except (ValueError, KeyError, UnicodeError) as erro:
@@ -495,7 +496,7 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.porta <= 65535:
         parser.error('a porta deve estar entre 1 e 65535')
-    with conectar() as db:
+    with closing(conectar()) as db, db:
         preparar(db)
     servidor = ThreadingHTTPServer(('127.0.0.1', args.porta), Handler)
     servidor.db_path = DB_FILE

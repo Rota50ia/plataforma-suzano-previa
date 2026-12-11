@@ -10,10 +10,11 @@ import secrets
 from uuid import uuid4
 
 from django.core.exceptions import ValidationError
+from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
-from .models import ConfirmacaoRealTeste, ControleConfirmacaoTeste
+from .models import ConfirmacaoRealTeste, ControleConfirmacaoTeste, ResolucaoConfirmacaoTeste
 from .transporte_email_teste import ConfiguracaoInvalida, EnvioNaoConfirmado, enviar
 
 VALIDADE = timedelta(minutes=15)
@@ -37,7 +38,7 @@ def _bloquear_controle():
         raise ConfiguracaoInvalida('Controle de confirmação de teste indisponível.')
 
 
-def emitir(config, chave, transporte=enviar):
+def emitir(config, chave, transporte=enviar, *, ao_criar=None, escopo_cancelamento=None):
     """Gera desafio e tenta um único envio. Em falha, desafio é invalidado."""
     _validar_chave(chave)
     if not config.habilitado:
@@ -52,10 +53,18 @@ def emitir(config, chave, transporte=enviar):
             raise ValueError('Já existe um envio de teste em andamento; verifique antes de continuar.')
         if anteriores.filter(estado='incerto').exists():
             raise ValueError('Existe um envio de teste incerto; verifique antes de continuar.')
-        anteriores.filter(estado='aceito').update(estado='cancelado')
+        aceitos = anteriores.filter(estado='aceito')
+        if escopo_cancelamento is not None:
+            aceitos = escopo_cancelamento(aceitos)
+        else:
+            # O ensaio isolado não deve cancelar códigos vinculados a pedidos.
+            aceitos = aceitos.filter(vinculoconfirmacaopedidoteste__isnull=True)
+        aceitos.update(estado='cancelado')
         identificador, codigo = uuid4(), f'{secrets.randbelow(1000000):06d}'
         registro = ConfirmacaoRealTeste.objects.create(identificador=identificador,
             resumo=_resumo(chave, identificador, codigo), criado_em=agora, expira_em=agora+VALIDADE)
+        if ao_criar is not None:
+            ao_criar(registro)
     try:
         transporte(config, identificador, codigo)
     except (EnvioNaoConfirmado, ConfiguracaoInvalida):
@@ -90,3 +99,29 @@ def confirmar(identificador, codigo, chave):
             registro.tentativas += 1
             registro.save(update_fields=['tentativas'])
         return valido
+
+
+def resolver_ensaio_expirado(identificador, responsavel_id, processamento_encerrado=False):
+    """Invalida ensaio expirado após conferência humana; nunca envia mensagem.
+
+    A afirmação sobre processamento remoto é fornecida pelo operador e não é
+    uma verificação automática. Sem interface, autorização ou uso em produção.
+    """
+    if processamento_encerrado is not True:
+        raise ValueError('O processamento remoto precisa ser conferido antes da resolução.')
+    with transaction.atomic():
+        _bloquear_controle()
+        responsavel = get_user_model().objects.filter(pk=responsavel_id, is_active=True, is_staff=True).first()
+        if responsavel is None:
+            raise PermissionError('Responsável de teste não autorizado.')
+        try:
+            registro = ConfirmacaoRealTeste.objects.get(identificador=identificador)
+        except (ConfirmacaoRealTeste.DoesNotExist, ValueError, ValidationError):
+            raise ValueError('Confirmação de teste indisponível.') from None
+        if registro.estado not in ('enviando', 'incerto') or registro.expira_em > timezone.now():
+            raise ValueError('Confirmação de teste não elegível para resolução.')
+        anterior = registro.estado
+        if ConfirmacaoRealTeste.objects.filter(pk=registro.pk, estado=anterior).update(estado='cancelado') != 1:
+            raise ValueError('A confirmação mudou durante a resolução.')
+        ResolucaoConfirmacaoTeste.objects.create(confirmacao=registro, responsavel=responsavel,
+                                                estado_anterior=anterior)

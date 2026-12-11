@@ -1,0 +1,109 @@
+{
+  "name": "ENSAIO ISOLADO - Confirmacao sem email e sem limite",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "suzano-confirmacao-ensaio-isolado-sem-limite",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1a1f474b-152e-49cc-bac8-5998d530dafd",
+      "name": "Receber teste autenticado",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "00e63c75-3340-4762-99c0-e5f69c695e32"
+    },
+    {
+      "parameters": {
+        "jsCode": "const DESTINO = 'aluno@example.test';\nconst corpo = $json.body;\nif (!corpo || typeof corpo !== 'object' || Array.isArray(corpo)) throw new Error('Solicitacao invalida');\nif (Object.keys(corpo).sort().join(',') !== 'codigo,destinatario,id') throw new Error('Solicitacao invalida');\nif (typeof corpo.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(corpo.id)) throw new Error('Solicitacao invalida');\nif (typeof corpo.codigo !== 'string' || !/^[0-9]{6}$/.test(corpo.codigo)) throw new Error('Solicitacao invalida');\nif (corpo.destinatario !== DESTINO || DESTINO === 'DESTINATARIO_DE_TESTE_NAO_CONFIGURADO') throw new Error('Destinatario de teste nao configurado');\nreturn [{ json: { id: corpo.id, codigo: corpo.codigo, destinatario: DESTINO } }];"
+      },
+      "id": "4d961834-6b27-4063-b673-e6df244da271",
+      "name": "Validar pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { aceito: true, id: $(\"Validar pedido\").first().json.id } }}",
+        "options": {}
+      },
+      "id": "738053fc-9c92-493c-b2f1-ff557fc665e1",
+      "name": "Responder sem codigo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"aceito\": false, \"mensagem\": \"Pedido nao aceito\"}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "d54ee951-b29e-45b8-becf-e1646c410984",
+      "name": "Responder pedido invalido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        440,
+        200
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receber teste autenticado": {
+      "main": [
+        [
+          {
+            "node": "Validar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar pedido": {
+      "main": [
+        [
+          {
+            "node": "Responder sem codigo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder pedido invalido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}
